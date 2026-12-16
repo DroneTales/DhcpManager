@@ -147,19 +147,15 @@ sudo ./deploy/install.sh
 
 ### Доступ
 
-Приложение слушает только loopback. Для проверки без Nginx можно использовать
-SSH-туннель, но в этом случае временно задайте `DHCPM_COOKIE_SECURE=false` в
-файле окружения и перезапустите сервис:
+Приложение слушает только `127.0.0.1:8440`, а наружу опубликовано через Nginx
+по HTTPS: **https://dhcp.dronetales.net**. DNS-запись обслуживается
+Cloudflare; Uvicorn напрямую из сети недоступен.
 
-```bash
-ssh -N -L 8440:127.0.0.1:8440 homebridge.local
-# затем http://127.0.0.1:8440
-```
-
-Для постоянной работы опубликуйте приложение через Nginx с HTTPS. Пример
-конфигурации — [deploy/nginx-dhcp-manager.conf.example](deploy/nginx-dhcp-manager.conf.example).
-Для внешнего доступа предпочтительнее Cloudflare Tunnel + Access или VPN, а не
-открытый наружу порт.
+Origin-сертификат Let's Encrypt (ECDSA) для `dhcp.dronetales.net` выдан через
+`certbot --nginx` и продлевается штатным `certbot.timer`. Пример конфигурации
+Nginx — [deploy/nginx-dhcp-manager.conf.example](deploy/nginx-dhcp-manager.conf.example).
+При публикации не отключайте `DHCPM_COOKIE_SECURE`: cookie должны передаваться
+только по HTTPS.
 
 ## Разработка
 

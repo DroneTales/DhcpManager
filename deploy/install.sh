@@ -100,11 +100,10 @@ fi
 
 echo
 echo "DHCP Manager installed and running on 127.0.0.1:8440."
-echo "The application listens on loopback only; publish it through an HTTPS reverse proxy or SSH tunnel."
+echo "The application listens on loopback only; publish it through an HTTPS reverse proxy."
 echo "First-run administrator: Admin. Temporary password:"
 echo "    sudo cat $DATA_DIR/initial_admin_password.txt"
 echo "After the first login you will be required to change it."
 echo
 echo "Service status: systemctl status $SERVICE"
 echo "Logs:           journalctl -u $SERVICE -f"
-
