@@ -12,6 +12,7 @@ from ..bootstrap import remove_initial_password_file
 from ..csrf import rotate_csrf_token, verify_csrf
 from ..deps import get_current_user, get_db
 from ..flash import add_flash
+from ..i18n import tr
 from ..models import User
 from ..security import MIN_PASSWORD_LENGTH, hash_password, verify_password
 from ..templating import render
@@ -44,7 +45,10 @@ async def login_submit(request: Request, db: Session = Depends(get_db)):
         return render(
             request,
             "auth/login.html",
-            error="Слишком много попыток входа. Подождите минуту и попробуйте снова.",
+            error=tr(
+                request,
+                "Слишком много попыток входа. Подождите минуту и попробуйте снова.",
+            ),
             username=username,
             status_code=429,
         )
@@ -54,7 +58,7 @@ async def login_submit(request: Request, db: Session = Depends(get_db)):
         return render(
             request,
             "auth/login.html",
-            error="Неверное имя пользователя или пароль.",
+            error=tr(request, "Неверное имя пользователя или пароль."),
             username=username,
             status_code=401,
         )
@@ -82,7 +86,9 @@ def change_password_form(
     if user is None:
         return RedirectResponse("/login", status_code=303)
     if not user.must_change_password and not user.may_change_password:
-        raise HTTPException(status_code=403, detail="Смена пароля запрещена администратором.")
+        raise HTTPException(
+            status_code=403, detail=tr(request, "Смена пароля запрещена администратором.")
+        )
     return render(request, "auth/change_password.html", user=user)
 
 
@@ -95,7 +101,9 @@ async def change_password_submit(
     if user is None:
         return RedirectResponse("/login", status_code=303)
     if not user.must_change_password and not user.may_change_password:
-        raise HTTPException(status_code=403, detail="Смена пароля запрещена администратором.")
+        raise HTTPException(
+            status_code=403, detail=tr(request, "Смена пароля запрещена администратором.")
+        )
     form = await verify_csrf(request)
     old_password = str(form.get("old_password") or "")
     new_password = str(form.get("new_password") or "")
@@ -103,13 +111,17 @@ async def change_password_submit(
 
     error: str | None = None
     if not verify_password(old_password, user.password_hash):
-        error = "Текущий пароль указан неверно."
+        error = tr(request, "Текущий пароль указан неверно.")
     elif new_password != confirm_password:
-        error = "Новый пароль и подтверждение не совпадают."
+        error = tr(request, "Новый пароль и подтверждение не совпадают.")
     elif len(new_password) < MIN_PASSWORD_LENGTH:
-        error = f"Новый пароль должен содержать не менее {MIN_PASSWORD_LENGTH} символов."
+        error = tr(
+            request,
+            "Новый пароль должен содержать не менее {n} символов.",
+            n=MIN_PASSWORD_LENGTH,
+        )
     elif new_password == old_password:
-        error = "Новый пароль должен отличаться от текущего."
+        error = tr(request, "Новый пароль должен отличаться от текущего.")
     if error:
         return render(
             request,
@@ -128,6 +140,5 @@ async def change_password_submit(
     request.session["last_seen"] = int(time.time())
     if was_forced:
         remove_initial_password_file(request.app.state.settings)
-    add_flash(request, "Пароль изменён.")
+    add_flash(request, tr(request, "Пароль изменён."))
     return RedirectResponse("/", status_code=303)
-

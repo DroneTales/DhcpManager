@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Состояние DHCP · {{ app_name }}{% endblock %}
+{% block title %}{{ t("Состояние DHCP · {p0}", p0=(app_name)) }}{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>Состояние DHCP</h1>
-        <p class="page-subtitle">Проверка backend-модуля, сервиса и конфигурации.</p>
+        <h1>{{ t("Состояние DHCP") }}</h1>
+        <p class="page-subtitle">{{ t("Проверка backend-модуля, сервиса и конфигурации.") }}</p>
     </div>
-    <a class="btn btn-outline-secondary" href="/status?refresh=1"><i class="fa-solid fa-rotate me-1"></i>Проверить снова</a>
+    <a class="btn btn-outline-secondary" href="/status?refresh=1"><i class="fa-solid fa-rotate me-1"></i>{{ t("Проверить снова") }}</a>
 </div>
 
 {% if status_error %}
 <div class="alert alert-danger">
-    <div class="fw-semibold"><i class="fa-solid fa-triangle-exclamation me-1"></i>Не удалось получить состояние</div>
-    <div class="small mt-1">{{ status_error }}</div>
+    <div class="fw-semibold"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ t("Не удалось получить состояние") }}</div>
+    <div class="small mt-1">{{ t(status_error) }}</div>
 </div>
 {% endif %}
 
@@ -25,8 +25,8 @@
                 <i class="fa-solid {{ 'fa-circle-check' if probe.healthy else 'fa-circle-exclamation' }}"></i>
             </div>
             <div>
-                <h2 class="h4 mb-1">{{ probe.backend_name }}{% if probe.healthy %} работает{% elif probe.installed %} — служба не активна{% else %} не обнаружен{% endif %}</h2>
-                <p class="text-secondary mb-0">{{ probe.detail or 'Дополнительных сведений нет.' }}</p>
+                <h2 class="h4 mb-1">{{ probe.backend_name }}{% if probe.healthy %} {{ t("работает") }}{% elif probe.installed %} {{ t("— служба не активна") }}{% else %} {{ t("не обнаружен") }}{% endif %}</h2>
+                <p class="text-secondary mb-0">{{ t(probe.detail) if probe.detail else t("Дополнительных сведений нет.") }}</p>
             </div>
         </div>
     </div>
@@ -35,57 +35,55 @@
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card info-card section-global">
-            <div class="card-header"><i class="fa-solid fa-list-check"></i><span>Проверки</span></div>
+            <div class="card-header"><i class="fa-solid fa-list-check"></i><span>{{ t("Проверки") }}</span></div>
             <div class="card-body">
-                <div class="stat-line"><span class="label">Backend-модуль</span><span><code>{{ backend_id }}</code> — {{ backend_name }}</span></div>
-                <div class="stat-line"><span class="label">Исполняемый файл dhcpd</span>
-                    <span>{% if probe.installed %}<i class="fa-solid fa-check text-success me-1"></i>найден{% else %}<i class="fa-solid fa-xmark text-danger me-1"></i>не найден{% endif %}</span>
+                <div class="stat-line"><span class="label">{{ t("Backend-модуль") }}</span><span><code>{{ backend_id }}</code> — {{ backend_name }}</span></div>
+                <div class="stat-line"><span class="label">{{ t("Исполняемый файл dhcpd") }}</span>
+                    <span>{% if probe.installed %}<i class="fa-solid fa-check text-success me-1"></i>{{ t("найден") }}{% else %}<i class="fa-solid fa-xmark text-danger me-1"></i>{{ t("не найден") }}{% endif %}</span>
                 </div>
-                <div class="stat-line"><span class="label">Версия</span><span class="mono">{{ probe.version or '—' }}</span></div>
-                <div class="stat-line"><span class="label">Служба</span>
+                <div class="stat-line"><span class="label">{{ t("Версия") }}</span><span class="mono">{{ probe.version or '—' }}</span></div>
+                <div class="stat-line"><span class="label">{{ t("Служба") }}</span>
                     <span>
                         {% if probe.service_state == 'active' %}<span class="badge text-bg-success">active</span>
-                        {% elif probe.service_state == 'not-found' %}<span class="badge text-bg-danger">не найдена</span>
-                        {% elif probe.service_state == 'unknown' %}<span class="badge text-bg-secondary">неизвестно</span>
+                        {% elif probe.service_state == 'not-found' %}<span class="badge text-bg-danger">{{ t("не найдена") }}</span>
+                        {% elif probe.service_state == 'unknown' %}<span class="badge text-bg-secondary">{{ t("неизвестно") }}</span>
                         {% else %}<span class="badge text-bg-warning">{{ probe.service_state }}</span>{% endif %}
                     </span>
                 </div>
-                <div class="stat-line"><span class="label">Файл конфигурации</span>
+                <div class="stat-line"><span class="label">{{ t("Файл конфигурации") }}</span>
                     <span class="break-anywhere"><code>{{ probe.config_path or '—' }}</code>
-                        {% if probe.config_readable %}<i class="fa-solid fa-check text-success ms-1" title="доступен для чтения"></i>{% endif %}
+                        {% if probe.config_readable %}<i class="fa-solid fa-check text-success ms-1" title="{{ t("доступен для чтения") }}"></i>{% endif %}
                     </span>
                 </div>
-                <div class="stat-line"><span class="label">Пригоден для управления</span>
-                    <span>{% if probe.healthy %}<span class="badge text-bg-success">да</span>{% else %}<span class="badge text-bg-danger">нет</span>{% endif %}</span>
+                <div class="stat-line"><span class="label">{{ t("Пригоден для управления") }}</span>
+                    <span>{% if probe.healthy %}<span class="badge text-bg-success">{{ t("да") }}</span>{% else %}<span class="badge text-bg-danger">{{ t("нет") }}</span>{% endif %}</span>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-lg-5">
         <div class="card info-card section-network mb-3">
-            <div class="card-header"><i class="fa-solid fa-puzzle-piece"></i><span>Возможности модуля</span></div>
+            <div class="card-header"><i class="fa-solid fa-puzzle-piece"></i><span>{{ t("Возможности модуля") }}</span></div>
             <div class="card-body">
                 <ul class="list-unstyled-tight small">
-                    <li><i class="fa-solid fa-check text-success me-2"></i>Глобальные параметры</li>
-                    <li><i class="fa-solid fa-check text-success me-2"></i>Сети, диапазоны и пулы</li>
-                    <li><i class="fa-solid fa-check text-success me-2"></i>Закрепления устройств</li>
-                    <li><i class="fa-solid fa-check text-success me-2"></i>Чтение исходного конфига</li>
-                    <li class="text-secondary"><i class="fa-solid fa-clock me-2"></i>Аренды — в следующих версиях</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>{{ t("Глобальные параметры") }}</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>{{ t("Сети, диапазоны и пулы") }}</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>{{ t("Закрепления устройств") }}</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>{{ t("Чтение исходного конфига") }}</li>
+                    <li class="text-secondary"><i class="fa-solid fa-clock me-2"></i>{{ t("Аренды — в следующих версиях") }}</li>
                 </ul>
-                <div class="form-help mt-2">Новый DHCP-сервер добавляется как отдельный backend-модуль с тем же интерфейсом.</div>
+                <div class="form-help mt-2">{{ t("Новый DHCP-сервер добавляется как отдельный backend-модуль с тем же интерфейсом.") }}</div>
             </div>
         </div>
         {% if probe and not probe.healthy %}
         <div class="alert alert-warning small mb-0">
             <i class="fa-solid fa-lock me-1"></i>
-            Изменение конфигурации заблокировано до восстановления сервиса. Просмотр конфигурации доступен.
-            Проверьте службу <code>isc-dhcp-server</code> на сервере.
+            {{ t("Изменение конфигурации заблокировано до восстановления сервиса. Просмотр конфигурации доступен. Проверьте службу") }} <code>isc-dhcp-server</code> {{ t("на сервере.") }}
         </div>
         {% endif %}
     </div>
 </div>
 {% elif not status_error %}
-<div class="alert alert-secondary">Состояние ещё не проверялось.</div>
+<div class="alert alert-secondary">{{ t("Состояние ещё не проверялось.") }}</div>
 {% endif %}
 {% endblock %}
-

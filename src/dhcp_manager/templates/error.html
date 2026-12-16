@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ title or "Ошибка" }} · {{ app_name }}{% endblock %}
+{% block title %}{{ title or t("Ошибка") }} · {{ app_name }}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center py-5">
@@ -9,12 +9,12 @@
                 <div class="d-flex gap-3">
                     <i class="fa-solid fa-triangle-exclamation fs-2 text-danger"></i>
                     <div>
-                        <h1 class="h4">{{ title or "Ошибка" }}</h1>
-                        <p class="mb-3">{{ message }}</p>
+                        <h1 class="h4">{{ title or t("Ошибка") }}</h1>
+                        <p class="mb-3">{{ t(message) }}</p>
                         <div class="d-flex gap-2">
-                            <a class="btn btn-outline-secondary btn-sm" href="/">На главную</a>
+                            <a class="btn btn-outline-secondary btn-sm" href="/">{{ t("На главную") }}</a>
                             {% if current_user and current_user.may_view_config %}
-                            <a class="btn btn-outline-secondary btn-sm" href="/status">Состояние DHCP</a>
+                            <a class="btn btn-outline-secondary btn-sm" href="/status">{{ t("Состояние DHCP") }}</a>
                             {% endif %}
                         </div>
                     </div>
@@ -24,4 +24,3 @@
     </div>
 </div>
 {% endblock %}
-

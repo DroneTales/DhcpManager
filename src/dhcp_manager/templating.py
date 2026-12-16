@@ -10,6 +10,12 @@ from fastapi.templating import Jinja2Templates
 
 from .csrf import get_csrf_token
 from .flash import pop_flashes
+from .i18n import (
+    THEME_PREFERENCES,
+    Translator,
+    language_for_request,
+    resolve_theme_attr,
+)
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
@@ -24,10 +30,20 @@ def render(
     **extra,
 ) -> HTMLResponse:
     current_user = user if user is not None else getattr(request.state, "current_user", None)
+    if current_user is not None:
+        request.state.current_user = current_user
+    language = language_for_request(request)
+    theme_preference = getattr(current_user, "theme", "system") or "system"
+    if theme_preference not in THEME_PREFERENCES:
+        theme_preference = "system"
     csrf_token = get_csrf_token(request)
     context = {
         "request": request,
         "current_user": current_user,
+        "t": Translator(language),
+        "lang": language,
+        "theme_preference": theme_preference,
+        "bs_theme": resolve_theme_attr(theme_preference),
         "csrf_token": csrf_token,
         "flashes": pop_flashes(request),
         "app_name": request.app.state.settings.app_name,
@@ -47,4 +63,3 @@ def render(
         context=context,
         status_code=status_code,
     )
-

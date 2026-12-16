@@ -72,8 +72,10 @@ class IscDhcpBackend(DhcpBackend):
             source_text=text,
         )
 
-    def validate_config(self, config: DhcpConfig) -> list[ValidationIssue]:
-        return validate_config(config)
+    def validate_config(
+        self, config: DhcpConfig, language: str = "ru"
+    ) -> list[ValidationIssue]:
+        return validate_config(config, language=language)
 
     def render_config(self, config: DhcpConfig) -> str:
         from .parser import render_config

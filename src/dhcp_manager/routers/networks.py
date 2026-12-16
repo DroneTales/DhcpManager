@@ -9,6 +9,7 @@ from dhcp_manager.backends.models import Pool, ScopeOptions, Subnet
 
 from ..csrf import verify_csrf
 from ..deps import require_edit_config, require_view_config
+from ..i18n import language_for_request, tr
 from ..models import User
 from ..services.forms import fill_scope_options, ranges_from_text, ranges_to_text
 from ..templating import render
@@ -96,9 +97,10 @@ async def network_new_submit(
     network = str(form.get("network") or "").strip()
     netmask = str(form.get("netmask") or "").strip()
     subnet = Subnet(network=network, netmask=netmask, options=ScopeOptions())
-    form_errors = fill_scope_options(form, subnet.options)
+    form_errors = fill_scope_options(form, subnet.options, language_for_request(request))
     ranges_text = str(form.get("ranges") or "")
-    ranges, range_errors = ranges_from_text(ranges_text)
+    language = language_for_request(request)
+    ranges, range_errors = ranges_from_text(ranges_text, language)
     form_errors.extend(range_errors)
     if ranges:
         subnet.pools.append(Pool(ranges=ranges, implicit=True))
@@ -109,7 +111,7 @@ async def network_new_submit(
         user,
         snapshot,
         config,
-        description=f"Добавление сети {network}/{netmask}",
+        description=tr(request, "Добавление сети {network}/{netmask}", network=network, netmask=netmask),
         redirect_to=redirect_to,
         template_name="networks/form.html",
         subnet=None,
@@ -165,13 +167,13 @@ async def network_edit_submit(
     old_label = f"{subnet.network}/{subnet.netmask}"
     subnet.network = str(form.get("network") or "").strip()
     subnet.netmask = str(form.get("netmask") or "").strip()
-    form_errors = fill_scope_options(form, subnet.options)
+    form_errors = fill_scope_options(form, subnet.options, language_for_request(request))
     return stage_response(
         request,
         user,
         snapshot,
         snapshot.config,
-        description=f"Изменение сети {old_label}",
+        description=tr(request, "Изменение сети {network}", network=old_label),
         redirect_to=redirect_to,
         template_name="networks/form.html",
         subnet=subnet,
@@ -204,7 +206,7 @@ async def network_delete(
         user,
         snapshot,
         snapshot.config,
-        description=f"Удаление сети {label}",
+        description=tr(request, "Удаление сети {network}", network=label),
         redirect_to="/networks",
         template_name="networks/list.html",
     )
@@ -268,9 +270,9 @@ async def range_new_submit(
     if form.get("revision") != snapshot.revision:
         return revision_conflict(request, redirect_to)
     ranges_text = str(form.get("ranges") or "")
-    ranges, form_errors = ranges_from_text(ranges_text)
+    ranges, form_errors = ranges_from_text(ranges_text, language_for_request(request))
     if not ranges and not form_errors:
-        form_errors.append("Укажите хотя бы один диапазон.")
+        form_errors.append(tr(request, "Укажите хотя бы один диапазон."))
     implicit_index = next((i for i, pool in enumerate(subnet.pools) if pool.implicit), None)
     if not form_errors:
         if implicit_index is None:
@@ -293,7 +295,12 @@ async def range_new_submit(
         user,
         snapshot,
         snapshot.config,
-        description=f"Добавление диапазона в сеть {subnet.network}/{subnet.netmask}",
+        description=tr(
+            request,
+            "Добавление диапазона в сеть {network}/{netmask}",
+            network=subnet.network,
+            netmask=subnet.netmask,
+        ),
         redirect_to=redirect_to,
         template_name="pools/range_form.html",
         subnet=subnet,
@@ -377,11 +384,12 @@ async def pool_new_submit(
     if form.get("revision") != snapshot.revision:
         return revision_conflict(request, redirect_to)
     ranges_text = str(form.get("ranges") or "")
-    ranges, form_errors = ranges_from_text(ranges_text)
+    language = language_for_request(request)
+    ranges, form_errors = ranges_from_text(ranges_text, language)
     if not ranges and not form_errors:
-        form_errors.append("Укажите хотя бы один диапазон.")
+        form_errors.append(tr(request, "Укажите хотя бы один диапазон."))
     options = ScopeOptions()
-    form_errors.extend(fill_scope_options(form, options))
+    form_errors.extend(fill_scope_options(form, options, language))
     if form_errors:
         return _render_pool_form(
             request,
@@ -402,7 +410,12 @@ async def pool_new_submit(
         user,
         snapshot,
         snapshot.config,
-        description=f"Добавление пула в сеть {subnet.network}/{subnet.netmask}",
+        description=tr(
+            request,
+            "Добавление пула в сеть {network}/{netmask}",
+            network=subnet.network,
+            netmask=subnet.netmask,
+        ),
         redirect_to=redirect_to,
         template_name="pools/form.html",
         subnet=subnet,
@@ -457,10 +470,11 @@ async def pool_edit_submit(
     if form.get("revision") != snapshot.revision:
         return revision_conflict(request, redirect_to)
     ranges_text = str(form.get("ranges") or "")
-    ranges, form_errors = ranges_from_text(ranges_text)
+    language = language_for_request(request)
+    ranges, form_errors = ranges_from_text(ranges_text, language)
     options = pool.options if not pool.implicit else ScopeOptions()
     if not pool.implicit:
-        form_errors.extend(fill_scope_options(form, options))
+        form_errors.extend(fill_scope_options(form, options, language))
     if form_errors:
         return _render_pool_form(
             request,
@@ -479,11 +493,20 @@ async def pool_edit_submit(
     # An empty synthetic pool would vanish after rendering; remove it now.
     if pool.implicit and not ranges:
         subnet.pools.pop(pool_index)
-    description = (
-        f"Изменение диапазонов сети {subnet.network}/{subnet.netmask}"
-        if pool.implicit
-        else f"Изменение пула в сети {subnet.network}/{subnet.netmask}"
-    )
+    if pool.implicit:
+        description = tr(
+            request,
+            "Изменение диапазонов сети {network}/{netmask}",
+            network=subnet.network,
+            netmask=subnet.netmask,
+        )
+    else:
+        description = tr(
+            request,
+            "Изменение пула в сети {network}/{netmask}",
+            network=subnet.network,
+            netmask=subnet.netmask,
+        )
     return stage_response(
         request,
         user,
@@ -525,7 +548,12 @@ async def pool_delete(
         user,
         snapshot,
         snapshot.config,
-        description=f"Удаление пула из сети {subnet.network}/{subnet.netmask}",
+        description=tr(
+            request,
+            "Удаление пула из сети {network}/{netmask}",
+            network=subnet.network,
+            netmask=subnet.netmask,
+        ),
         redirect_to=redirect_to,
         template_name="networks/form.html",
         subnet=subnet,

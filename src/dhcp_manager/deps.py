@@ -8,6 +8,7 @@ from collections.abc import Generator
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from .i18n import resolve_language
 from .models import User
 
 
@@ -42,6 +43,7 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User | 
         request.session.clear()
         return None
     request.state.current_user = user
+    request.state.language = resolve_language(user.language, request.headers.get("accept-language"))
     return user
 
 
@@ -73,4 +75,3 @@ def require_admin(user: User = Depends(require_ready_user)) -> User:
     if not user.is_admin:
         raise HTTPException(status_code=403, detail="Требуются права администратора.")
     return user
-

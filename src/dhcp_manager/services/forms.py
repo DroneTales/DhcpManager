@@ -6,6 +6,8 @@ import re
 
 from dhcp_manager.backends.models import IpRange, ScopeOptions
 
+from ..i18n import translate_text
+
 _SEPARATOR_RE = re.compile(r"[,\n]+")
 _MAC_CLEAN_RE = re.compile(r"[^0-9A-Fa-f]")
 
@@ -15,7 +17,7 @@ def split_list(value: object) -> list[str]:
     return [part.strip() for part in _SEPARATOR_RE.split(text) if part.strip()]
 
 
-def ranges_from_text(value: object) -> tuple[list[IpRange], list[str]]:
+def ranges_from_text(value: object, language: str = "ru") -> tuple[list[IpRange], list[str]]:
     ranges: list[IpRange] = []
     errors: list[str] = []
     for number, raw in enumerate(str(value or "").splitlines(), start=1):
@@ -26,8 +28,12 @@ def ranges_from_text(value: object) -> tuple[list[IpRange], list[str]]:
         parts = [part for part in parts if part]
         if len(parts) != 2:
             errors.append(
-                f"Строка {number}: укажите начало и конец диапазона через пробел, "
-                "например 192.168.1.200 192.168.1.250."
+                translate_text(
+                    language,
+                    "Строка {n}: укажите начало и конец диапазона через пробел, "
+                    "например 192.168.1.200 192.168.1.250.",
+                    n=number,
+                )
             )
             continue
         ranges.append(IpRange(start=parts[0], end=parts[1]))
@@ -46,18 +52,22 @@ def normalise_mac(value: str) -> str:
     return (value or "").strip().upper().replace("-", ":")
 
 
-def _optional_int(form, name: str, label: str, errors: list[str]) -> int | None:
+def _optional_int(
+    form, name: str, label: str, errors: list[str], language: str = "ru"
+) -> int | None:
     raw = str(form.get(name) or "").strip()
     if not raw:
         return None
     try:
         return int(raw)
     except ValueError:
-        errors.append(f"{label}: введите целое число секунд.")
+        errors.append(
+            translate_text(language, "{label}: введите целое число секунд.", label=label)
+        )
         return None
 
 
-def fill_scope_options(form, target: ScopeOptions) -> list[str]:
+def fill_scope_options(form, target: ScopeOptions, language: str = "ru") -> list[str]:
     """Update a ScopeOptions object from standard form field names."""
     errors: list[str] = []
     target.domain_name = str(form.get("domain_name") or "").strip()
@@ -68,9 +78,17 @@ def fill_scope_options(form, target: ScopeOptions) -> list[str]:
     target.broadcast_address = str(form.get("broadcast_address") or "").strip()
     target.ntp_servers = split_list(form.get("ntp_servers"))
     target.default_lease_time = _optional_int(
-        form, "default_lease_time", "Время аренды по умолчанию", errors
+        form,
+        "default_lease_time",
+        translate_text(language, "Время аренды по умолчанию"),
+        errors,
+        language,
     )
     target.max_lease_time = _optional_int(
-        form, "max_lease_time", "Максимальное время аренды", errors
+        form,
+        "max_lease_time",
+        translate_text(language, "Максимальное время аренды"),
+        errors,
+        language,
     )
     return errors

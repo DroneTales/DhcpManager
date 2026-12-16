@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% from "_macros.html" import feedback, scope_fields %}
-{% block title %}{% if is_edit %}Пул{% else %}Новый пул{% endif %} · {{ app_name }}{% endblock %}
+{% from "_macros.html" import feedback, scope_fields with context %}
+{% block title %}{% if is_edit %}{{ t("Пул") }}{% else %}{{ t("Новый пул") }}{% endif %} · {{ app_name }}{% endblock %}
 
 {% block content %}
 {% set can_edit = current_user.may_edit_config and dhcp_status and dhcp_status.healthy %}
 <div class="page-header">
     <div>
-        <h1>{% if is_edit and pool and pool.implicit %}Основной диапазон{% elif is_edit %}Изменить пул{% else %}Новый пул{% endif %}</h1>
-        <p class="page-subtitle">Сеть <span class="mono">{{ subnet.network }}/{{ subnet.netmask }}</span>.</p>
+        <h1>{% if is_edit and pool and pool.implicit %}{{ t("Основной диапазон") }}{% elif is_edit %}{{ t("Изменить пул") }}{% else %}{{ t("Новый пул") }}{% endif %}</h1>
+        <p class="page-subtitle">{{ t("Сеть") }} <span class="mono">{{ subnet.network }}/{{ subnet.netmask }}</span>.</p>
     </div>
-    <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit"><i class="fa-solid fa-arrow-left me-1"></i>К сети</a>
+    <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit"><i class="fa-solid fa-arrow-left me-1"></i>{{ t("К сети") }}</a>
 </div>
 
 {{ feedback(issues, form_errors, native_result, error) }}
@@ -19,12 +19,12 @@
     <input type="hidden" name="revision" value="{{ snapshot.revision }}">
     <fieldset {% if not can_edit %}disabled{% endif %}>
         <div class="card info-card section-pool mb-3">
-            <div class="card-header"><i class="fa-solid fa-arrows-left-right"></i><span>Диапазоны адресов</span></div>
+            <div class="card-header"><i class="fa-solid fa-arrows-left-right"></i><span>{{ t("Диапазоны адресов") }}</span></div>
             <div class="card-body">
-                <label class="form-label" for="ranges">Диапазоны</label>
+                <label class="form-label" for="ranges">{{ t("Диапазоны") }}</label>
                 <textarea class="form-control form-control-mono" id="ranges" name="ranges" rows="5"
                           placeholder="192.168.1.100 192.168.1.199" spellcheck="false">{{ values.ranges_text }}</textarea>
-                <div class="form-help mt-2">По одному диапазону в строке: начало и конец через пробел. Диапазоны не должны пересекаться и должны находиться внутри сети.</div>
+                <div class="form-help mt-2">{{ t("По одному диапазону в строке: начало и конец через пробел. Диапазоны не должны пересекаться и должны находиться внутри сети.") }}</div>
             </div>
         </div>
 
@@ -32,38 +32,38 @@
         <div class="alert alert-info py-2">
             <i class="fa-solid fa-circle-info me-1"></i>
             {% if pool and pool.implicit %}
-            Это основной диапазон сети. Шлюз, DNS и время аренды задаются в параметрах самой сети.
+            {{ t("Это основной диапазон сети. Шлюз, DNS и время аренды задаются в параметрах самой сети.") }}
             {% else %}
-            Для нового пула можно задать собственные параметры. Если оставить их пустыми, они наследуются от сети.
+            {{ t("Для нового пула можно задать собственные параметры. Если оставить их пустыми, они наследуются от сети.") }}
             {% endif %}
         </div>
         {% endif %}
 
         {% if not (pool and pool.implicit) %}
         <div class="card info-card section-global mb-3">
-            <div class="card-header"><i class="fa-solid fa-sliders"></i><span>Параметры пула</span></div>
+            <div class="card-header"><i class="fa-solid fa-sliders"></i><span>{{ t("Параметры пула") }}</span></div>
             <div class="card-body">{{ scope_fields(values.options) }}</div>
         </div>
         {% endif %}
     </fieldset>
     {% if can_edit %}
     <div class="d-flex flex-wrap gap-2 mb-4">
-        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass-chart me-1"></i>Проверить изменения</button>
-        <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit">Отмена</a>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass-chart me-1"></i>{{ t("Проверить изменения") }}</button>
+        <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit">{{ t("Отмена") }}</a>
     </div>
     {% endif %}
 </form>
 
 {% if is_edit and pool and can_edit %}
 <div class="card info-card section-danger mb-4">
-    <div class="card-header"><i class="fa-solid fa-triangle-exclamation"></i><span>Удаление</span></div>
+    <div class="card-header"><i class="fa-solid fa-triangle-exclamation"></i><span>{{ t("Удаление") }}</span></div>
     <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div class="small text-secondary">{% if pool.implicit %}Удалить основной диапазон сети. Закреплённые адреса останутся.{% else %}Удалить этот пул. Закреплённые адреса останутся.{% endif %}</div>
+        <div class="small text-secondary">{% if pool.implicit %}{{ t("Удалить основной диапазон сети. Закреплённые адреса останутся.") }}{% else %}{{ t("Удалить этот пул. Закреплённые адреса останутся.") }}{% endif %}</div>
         <form method="post" action="/networks/{{ subnet_index }}/pools/{{ pool_index }}/delete" class="inline-form"
-              onsubmit="return confirm('Удалить диапазон/пул?');">
+              data-confirm="{{ t("Удалить диапазон/пул?") }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="revision" value="{{ snapshot.revision }}">
-            <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1"></i>Удалить</button>
+            <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1"></i>{{ t("Удалить") }}</button>
         </form>
     </div>
 </div>

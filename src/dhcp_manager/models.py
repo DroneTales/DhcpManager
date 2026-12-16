@@ -26,6 +26,14 @@ class User(Base):
     must_change_password: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
+    # "auto" follows Accept-Language; otherwise "ru" or "en".
+    language: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="auto", server_default="auto"
+    )
+    # "system" follows prefers-color-scheme; otherwise "light" or "dark".
+    theme: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="system", server_default="system"
+    )
     session_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.now()
@@ -49,4 +57,3 @@ class User(Base):
     @property
     def display_role(self) -> str:
         return "Администратор" if self.is_admin else "Пользователь"
-

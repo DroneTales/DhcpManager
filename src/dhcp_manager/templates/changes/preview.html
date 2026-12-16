@@ -1,54 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Предпросмотр изменения · {{ app_name }}{% endblock %}
+{% block title %}{{ t("Предпросмотр изменения · {p0}", p0=(app_name)) }}{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>Предпросмотр изменения</h1>
-        <p class="page-subtitle">{{ pending.description }}</p>
+        <h1>{{ t("Предпросмотр изменения") }}</h1>
+        <p class="page-subtitle">{{ t(pending.description) }}</p>
     </div>
-    <a class="btn btn-outline-secondary" href="{{ pending.redirect_to }}"><i class="fa-solid fa-arrow-left me-1"></i>Вернуться к редактированию</a>
+    <a class="btn btn-outline-secondary" href="{{ pending.redirect_to }}"><i class="fa-solid fa-arrow-left me-1"></i>{{ t("Вернуться к редактированию") }}</a>
 </div>
 
 <div class="alert alert-warning">
     <i class="fa-solid fa-hourglass-half me-1"></i>
-    Конфигурация ещё <strong>не изменена</strong>. Проверьте различия и нажмите «Применить».
-    Предпросмотр действует 30 минут; после применения служба DHCP будет перезапущена.
+    {{ t("Конфигурация ещё") }} <strong>{{ t("не изменена") }}</strong>{{ t(". Проверьте различия и нажмите «Применить». Предпросмотр действует 30 минут; после применения служба DHCP будет перезапущена.") }}
 </div>
 
 {% if error %}
 <div class="alert alert-danger" role="alert">
-    <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-xmark me-1"></i>{{ error }}</div>
-    {% if rolled_back %}<div class="small">Автоматический откат выполнен: восстановлена предыдущая конфигурация.</div>{% endif %}
+    <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-xmark me-1"></i>{{ t(error) }}</div>
+    {% if rolled_back %}<div class="small">{{ t("Автоматический откат выполнен: восстановлена предыдущая конфигурация.") }}</div>{% endif %}
 </div>
 {% endif %}
 
 {% if apply_output %}
 <details class="mb-3" {% if error %}open{% endif %}>
-    <summary class="text-secondary small">Вывод dhcpd / службы</summary>
+    <summary class="text-secondary small">{{ t("Вывод dhcpd / службы") }}</summary>
     <pre class="small mt-2 mb-0 p-3 rounded border" style="white-space: pre-wrap;">{{ apply_output }}</pre>
 </details>
 {% endif %}
 
 <div class="card info-card section-network mb-3">
     <div class="card-header">
-        <i class="fa-solid fa-code-compare"></i><span>Различия конфигурации</span>
-        <span class="section-count">({{ pending.diff|length }} строк diff)</span>
+        <i class="fa-solid fa-code-compare"></i><span>{{ t("Различия конфигурации") }}</span>
+        <span class="section-count">{{ t("({p0} строк diff)", p0=(pending.diff|length)) }}</span>
     </div>
     <div class="card-body p-3">
         {% if pending.diff %}
         <div class="diff-toolbar">
-            <span><span class="badge text-bg-success me-1">+</span>добавлено</span>
-            <span><span class="badge text-bg-danger me-1">−</span>удалено</span>
-            <span><i class="fa-solid fa-circle-info me-1"></i>неизменённые строки и контекст показаны без выделения</span>
+            <span><span class="badge text-bg-success me-1">+</span>{{ t("добавлено") }}</span>
+            <span><span class="badge text-bg-danger me-1">−</span>{{ t("удалено") }}</span>
+            <span><i class="fa-solid fa-circle-info me-1"></i>{{ t("неизменённые строки и контекст показаны без выделения") }}</span>
         </div>
-        <div class="diff-box" tabindex="0" aria-label="Различия конфигурации">
+        <div class="diff-box" tabindex="0" aria-label="{{ t("Различия конфигурации") }}">
             {% for line in pending.diff %}
             <span class="diff-line {{ line.kind }}">{{ line.text if line.text else ' ' }}</span>
             {% endfor %}
         </div>
         {% else %}
-        <div class="text-secondary">Текстовых различий нет.</div>
+        <div class="text-secondary">{{ t("Текстовых различий нет.") }}</div>
         {% endif %}
     </div>
 </div>
@@ -57,22 +56,21 @@
     <form method="post" action="/changes/{{ pending.token }}/apply" class="inline-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <button class="btn btn-primary" type="submit">
-            <i class="fa-solid fa-check me-1"></i>Применить конфигурацию
+            <i class="fa-solid fa-check me-1"></i>{{ t("Применить конфигурацию") }}
         </button>
     </form>
     <form method="post" action="/changes/{{ pending.token }}/cancel" class="inline-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <button class="btn btn-outline-secondary" type="submit">
-            <i class="fa-solid fa-xmark me-1"></i>Отменить
+            <i class="fa-solid fa-xmark me-1"></i>{{ t("Отменить") }}
         </button>
     </form>
-    <a class="btn btn-link text-decoration-none" href="{{ pending.redirect_to }}">Изменить данные</a>
+    <a class="btn btn-link text-decoration-none" href="{{ pending.redirect_to }}">{{ t("Изменить данные") }}</a>
 </div>
 
 <p class="form-help">
     <i class="fa-solid fa-shield-halved me-1"></i>
-    Перед заменой выполняется резервная копия и проверка <code>dhcpd -t</code>. Если служба не поднимется,
-    конфигурация автоматически откатится. Текущие аренды устройств сохраняются в базе dhcpd.
+    {{ t("Перед заменой выполняется резервная копия и проверка") }} <code>dhcpd -t</code>{{ t(". Если служба не поднимется, конфигурация автоматически откатится. Текущие аренды устройств сохраняются в базе dhcpd.") }}
 </p>
 {% endblock %}
 

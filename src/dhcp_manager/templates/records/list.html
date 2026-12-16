@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% from "_macros.html" import feedback %}
-{% block title %}Закрепления · {{ app_name }}{% endblock %}
+{% from "_macros.html" import feedback with context %}
+{% block title %}{{ t("Закрепления · {p0}", p0=(app_name)) }}{% endblock %}
 
 {% block content %}
 {% set can_edit = current_user.may_edit_config and dhcp_status and dhcp_status.healthy %}
@@ -8,11 +8,11 @@
 {% for net in config.subnets %}{% set pool_counter.n = pool_counter.n + net.pools|length %}{% endfor %}
 <div class="page-header">
     <div>
-        <h1>Закрепления</h1>
-        <p class="page-subtitle">Записи <span class="footnote-code">host</span> из действующего конфига ISC DHCP.</p>
+        <h1>{{ t("Закрепления") }}</h1>
+        <p class="page-subtitle">{{ t("Записи") }} <span class="footnote-code">host</span> {{ t("из действующего конфига ISC DHCP.") }}</p>
     </div>
     {% if can_edit %}
-    <a href="/records/new" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i>Добавить закрепление</a>
+    <a href="/records/new" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i>{{ t("Добавить закрепление") }}</a>
     {% endif %}
 </div>
 
@@ -20,24 +20,24 @@
 
 <div class="metric-strip">
     <div class="metric-card d-flex justify-content-between align-items-start">
-        <div><div class="metric-label">Закреплений</div><div class="metric-value">{{ config.reservations|length }}</div></div>
+        <div><div class="metric-label">{{ t("Закреплений") }}</div><div class="metric-value">{{ config.reservations|length }}</div></div>
         <i class="fa-solid fa-address-book metric-icon fs-4"></i>
     </div>
     <div class="metric-card d-flex justify-content-between align-items-start">
-        <div><div class="metric-label">Сетей</div><div class="metric-value">{{ config.subnets|length }}</div></div>
+        <div><div class="metric-label">{{ t("Сетей") }}</div><div class="metric-value">{{ config.subnets|length }}</div></div>
         <i class="fa-solid fa-network-wired metric-icon fs-4"></i>
     </div>
     <div class="metric-card d-flex justify-content-between align-items-start">
-        <div><div class="metric-label">Пулов и диапазонов</div><div class="metric-value">{{ pool_counter.n }}</div></div>
+        <div><div class="metric-label">{{ t("Пулов и диапазонов") }}</div><div class="metric-value">{{ pool_counter.n }}</div></div>
         <i class="fa-solid fa-layer-group metric-icon fs-4"></i>
     </div>
     <div class="metric-card d-flex justify-content-between align-items-start">
-        <div><div class="metric-label">Состояние DHCP</div>
+        <div><div class="metric-label">{{ t("Состояние DHCP") }}</div>
             <div class="mt-1">
                 {% if dhcp_status and dhcp_status.healthy %}
-                <span class="status-pill ok"><span class="dot"></span>работает</span>
+                <span class="status-pill ok"><span class="dot"></span>{{ t("работает") }}</span>
                 {% else %}
-                <span class="status-pill bad"><span class="dot"></span>недоступен</span>
+                <span class="status-pill bad"><span class="dot"></span>{{ t("недоступен") }}</span>
                 {% endif %}
             </div>
         </div>
@@ -49,13 +49,13 @@
     <form method="get" action="/records" class="d-flex gap-2" style="max-width: 460px; flex: 1 1 260px;">
         <div class="input-group">
             <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
-            <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Имя, MAC или IP-адрес" aria-label="Поиск закреплений">
-            {% if query %}<a class="btn btn-outline-secondary" href="/records" title="Очистить поиск"><i class="fa-solid fa-xmark"></i></a>{% endif %}
-            <button class="btn btn-outline-secondary" type="submit">Найти</button>
+            <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="{{ t("Имя, MAC или IP-адрес") }}" aria-label="{{ t("Поиск закреплений") }}">
+            {% if query %}<a class="btn btn-outline-secondary" href="/records" title="{{ t("Очистить поиск") }}"><i class="fa-solid fa-xmark"></i></a>{% endif %}
+            <button class="btn btn-outline-secondary" type="submit">{{ t("Найти") }}</button>
         </div>
     </form>
     <div class="text-secondary small">
-        Показано {{ rows|length }} из {{ config.reservations|length }}
+        {{ t("Показано {p0} из {p1}", p0=(rows|length), p1=(config.reservations|length)) }}
     </div>
 </div>
 
@@ -63,21 +63,21 @@
 <div class="card info-card section-basic">
     <div class="card-body empty-state">
         <i class="fa-solid fa-address-book d-block"></i>
-        <p class="mb-2">В конфигурации пока нет закреплений.</p>
-        <p class="small mb-3">Закрепление связывает MAC-адрес устройства с постоянным IPv4-адресом.</p>
-        {% if can_edit %}<a href="/records/new" class="btn btn-primary btn-sm">Добавить первое закрепление</a>{% endif %}
+        <p class="mb-2">{{ t("В конфигурации пока нет закреплений.") }}</p>
+        <p class="small mb-3">{{ t("Закрепление связывает MAC-адрес устройства с постоянным IPv4-адресом.") }}</p>
+        {% if can_edit %}<a href="/records/new" class="btn btn-primary btn-sm">{{ t("Добавить первое закрепление") }}</a>{% endif %}
     </div>
 </div>
 {% elif not rows %}
 <div class="alert alert-info">
-    <i class="fa-solid fa-circle-info me-1"></i>По запросу «{{ query }}» ничего не найдено.
-    <a class="alert-link" href="/records">Сбросить поиск</a>
+    <i class="fa-solid fa-circle-info me-1"></i>{{ t("По запросу «{p0}» ничего не найдено.", p0=(query)) }}
+    <a class="alert-link" href="/records">{{ t("Сбросить поиск") }}</a>
 </div>
 {% else %}
 
 <div class="card info-card section-reservation">
     <div class="card-header">
-        <i class="fa-solid fa-address-book"></i><span>Список закреплений</span>
+        <i class="fa-solid fa-address-book"></i><span>{{ t("Список закреплений") }}</span>
         <span class="section-count">({{ rows|length }})</span>
     </div>
     <div class="card-body p-0">
@@ -85,13 +85,13 @@
             <table class="table table-hover mb-0">
                 <thead>
                 <tr>
-                    <th><i class="fa-solid fa-tag"></i>Имя</th>
+                    <th><i class="fa-solid fa-tag"></i>{{ t("Имя") }}</th>
                     <th><i class="fa-solid fa-microchip"></i>MAC</th>
-                    <th><i class="fa-solid fa-location-dot"></i>IP-адрес</th>
-                    <th><i class="fa-solid fa-door-open"></i>Шлюз</th>
+                    <th><i class="fa-solid fa-location-dot"></i>{{ t("IP-адрес") }}</th>
+                    <th><i class="fa-solid fa-door-open"></i>{{ t("Шлюз") }}</th>
                     <th><i class="fa-solid fa-globe"></i>DNS</th>
-                    <th><i class="fa-regular fa-clock"></i>Аренда</th>
-                    <th class="text-end">Действия</th>
+                    <th><i class="fa-regular fa-clock"></i>{{ t("Аренда") }}</th>
+                    <th class="text-end">{{ t("Действия") }}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -102,33 +102,33 @@
                     <td>
                         <a class="fw-semibold text-decoration-none" href="/records/{{ row.index }}/edit">{{ r.name }}</a>
                         {% if row.subnet_index is none %}
-                        <div><span class="badge text-bg-warning mt-1">вне настроенных сетей</span></div>
+                        <div><span class="badge text-bg-warning mt-1">{{ t("вне настроенных сетей") }}</span></div>
                         {% endif %}
                     </td>
                     <td><code>{{ r.mac }}</code></td>
                     <td><span class="badge badge-soft mono fs-6">{{ r.ip }}</span></td>
                     <td class="nowrap">
                         {% if eff.routers %}{{ eff.routers|join(', ') }}{% else %}<span class="text-secondary">—</span>{% endif %}
-                        {% if not r.options.routers and eff.routers %}<div class="muted-label">по умолчанию</div>{% endif %}
+                        {% if not r.options.routers and eff.routers %}<div class="muted-label">{{ t("по умолчанию") }}</div>{% endif %}
                     </td>
                     <td class="nowrap">
                         {% if eff.dns_servers %}{{ eff.dns_servers|join(', ') }}{% else %}<span class="text-secondary">—</span>{% endif %}
-                        {% if not r.options.dns_servers and eff.dns_servers %}<div class="muted-label">по умолчанию</div>{% endif %}
+                        {% if not r.options.dns_servers and eff.dns_servers %}<div class="muted-label">{{ t("по умолчанию") }}</div>{% endif %}
                     </td>
                     <td class="nowrap">
-                        {% if eff.default_lease_time %}{{ eff.default_lease_time }} с{% else %}<span class="text-secondary">—</span>{% endif %}
-                        {% if not r.options.default_lease_time and eff.default_lease_time %}<div class="muted-label">по умолчанию</div>{% endif %}
+                        {% if eff.default_lease_time %}{{ t("{p0} с", p0=(eff.default_lease_time)) }}{% else %}<span class="text-secondary">—</span>{% endif %}
+                        {% if not r.options.default_lease_time and eff.default_lease_time %}<div class="muted-label">{{ t("по умолчанию") }}</div>{% endif %}
                     </td>
                     <td class="text-end nowrap">
-                        <a class="btn btn-sm btn-outline-secondary" href="/records/{{ row.index }}/edit" title="{% if current_user.may_edit_config %}Изменить{% else %}Просмотреть{% endif %}">
+                        <a class="btn btn-sm btn-outline-secondary" href="/records/{{ row.index }}/edit" title="{{ t('Изменить') if current_user.may_edit_config else t('Просмотреть') }}">
                             <i class="fa-solid {{ 'fa-pen' if current_user.may_edit_config else 'fa-eye' }}"></i>
                         </a>
                         {% if can_edit %}
                         <form method="post" action="/records/{{ row.index }}/delete" class="inline-form"
-                              onsubmit="return confirm('Удалить это закрепление?');">
+                              data-confirm="{{ t("Удалить это закрепление?") }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                             <input type="hidden" name="revision" value="{{ snapshot.revision }}">
-                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Удалить"><i class="fa-solid fa-trash"></i></button>
+                            <button class="btn btn-sm btn-outline-danger" type="submit" title="{{ t("Удалить") }}"><i class="fa-solid fa-trash"></i></button>
                         </form>
                         {% endif %}
                     </td>
@@ -152,7 +152,7 @@
                         <a class="btn btn-sm btn-outline-secondary" href="/records/{{ row.index }}/edit"><i class="fa-solid fa-pen"></i></a>
                         {% if can_edit %}
                         <form method="post" action="/records/{{ row.index }}/delete" class="inline-form"
-                              onsubmit="return confirm('Удалить это закрепление?');">
+                              data-confirm="{{ t("Удалить это закрепление?") }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                             <input type="hidden" name="revision" value="{{ snapshot.revision }}">
                             <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa-solid fa-trash"></i></button>

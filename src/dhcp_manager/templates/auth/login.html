@@ -1,32 +1,32 @@
 {% extends "base.html" %}
-{% block title %}Вход · {{ app_name }}{% endblock %}
+{% block title %}{{ t("Вход · {p0}", p0=(app_name)) }}{% endblock %}
 
 {% block content %}
 <div class="auth-wrap">
     <div class="card auth-card border-0">
         <div class="card-body p-4 p-md-5">
             <div class="auth-icon mb-3"><i class="fa-solid fa-network-wired"></i></div>
-            <h1 class="h3 fw-semibold mb-1">Вход в {{ app_name }}</h1>
-            <p class="text-secondary mb-4">Управление конфигурацией ISC DHCP на этом сервере.</p>
+            <h1 class="h3 fw-semibold mb-1">{{ t("Вход в {p0}", p0=(app_name)) }}</h1>
+            <p class="text-secondary mb-4">{{ t("Управление конфигурацией ISC DHCP на этом сервере.") }}</p>
 
             {% if error %}
-            <div class="alert alert-danger" role="alert">{{ error }}</div>
+            <div class="alert alert-danger" role="alert">{{ t(error) }}</div>
             {% endif %}
 
             <form method="post" action="/login">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="mb-3">
-                    <label class="form-label" for="username">Имя пользователя</label>
+                    <label class="form-label" for="username">{{ t("Имя пользователя") }}</label>
                     <input class="form-control" id="username" name="username" value="{{ username or '' }}"
                            required autofocus autocomplete="username" maxlength="100">
                 </div>
                 <div class="mb-4">
-                    <label class="form-label" for="password">Пароль</label>
+                    <label class="form-label" for="password">{{ t("Пароль") }}</label>
                     <input class="form-control" type="password" id="password" name="password"
                            required autocomplete="current-password">
                 </div>
                 <button class="btn btn-primary w-100" type="submit">
-                    <i class="fa-solid fa-right-to-bracket me-1"></i>Войти
+                    <i class="fa-solid fa-right-to-bracket me-1"></i>{{ t("Войти") }}
                 </button>
             </form>
         </div>

@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% from "_macros.html" import feedback %}
-{% block title %}Диапазон · {{ app_name }}{% endblock %}
+{% from "_macros.html" import feedback with context %}
+{% block title %}{{ t("Диапазон · {p0}", p0=(app_name)) }}{% endblock %}
 
 {% block content %}
 {% set can_edit = current_user.may_edit_config and dhcp_status and dhcp_status.healthy %}
 <div class="page-header">
     <div>
-        <h1>Диапазон выдачи</h1>
-        <p class="page-subtitle">Сеть <span class="mono">{{ subnet.network }}/{{ subnet.netmask }}</span>. Адреса добавляются к основному диапазону сети.</p>
+        <h1>{{ t("Диапазон выдачи") }}</h1>
+        <p class="page-subtitle">{{ t("Сеть") }} <span class="mono">{{ subnet.network }}/{{ subnet.netmask }}</span>{{ t(". Адреса добавляются к основному диапазону сети.") }}</p>
     </div>
-    <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit"><i class="fa-solid fa-arrow-left me-1"></i>К сети</a>
+    <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit"><i class="fa-solid fa-arrow-left me-1"></i>{{ t("К сети") }}</a>
 </div>
 
 {{ feedback(issues, form_errors, native_result, error) }}
@@ -19,19 +19,19 @@
     <input type="hidden" name="revision" value="{{ snapshot.revision }}">
     <fieldset {% if not can_edit %}disabled{% endif %}>
         <div class="card info-card section-pool mb-3">
-            <div class="card-header"><i class="fa-solid fa-arrows-left-right"></i><span>Новые диапазоны</span></div>
+            <div class="card-header"><i class="fa-solid fa-arrows-left-right"></i><span>{{ t("Новые диапазоны") }}</span></div>
             <div class="card-body">
-                <label class="form-label" for="ranges">Диапазоны *</label>
+                <label class="form-label" for="ranges">{{ t("Диапазоны *") }}</label>
                 <textarea class="form-control form-control-mono" id="ranges" name="ranges" rows="5"
                           required placeholder="192.168.1.200 192.168.1.250" spellcheck="false" autofocus>{{ values.ranges_text }}</textarea>
-                <div class="form-help mt-2">По одному диапазону в строке: начальный и конечный IPv4-адрес через пробел. Диапазоны не должны пересекаться с уже существующими и выходить за пределы сети.</div>
+                <div class="form-help mt-2">{{ t("По одному диапазону в строке: начальный и конечный IPv4-адрес через пробел. Диапазоны не должны пересекаться с уже существующими и выходить за пределы сети.") }}</div>
             </div>
         </div>
     </fieldset>
     {% if can_edit %}
     <div class="d-flex gap-2">
-        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass-chart me-1"></i>Проверить изменения</button>
-        <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit">Отмена</a>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass-chart me-1"></i>{{ t("Проверить изменения") }}</button>
+        <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit">{{ t("Отмена") }}</a>
     </div>
     {% endif %}
 </form>

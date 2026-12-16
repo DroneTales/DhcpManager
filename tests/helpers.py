@@ -65,7 +65,7 @@ class FakeIscBackend(IscDhcpBackend):
             config_path=str(self.path),
             config_readable=True,
             healthy=self.healthy_flag,
-            detail="Тестовый ISC backend.",
+            detail="Test ISC backend.",
         )
 
     def validate_native(self, candidate_text: str) -> ValidationResult:
@@ -102,8 +102,8 @@ class AppHarness:
         self.app = create_app(self.settings, backend=self.backend)
 
     @contextmanager
-    def session(self):
-        with TestClient(self.app) as client:
+    def session(self, accept_language: str = "ru"):
+        with TestClient(self.app, headers={"Accept-Language": accept_language}) as client:
             yield client
 
 

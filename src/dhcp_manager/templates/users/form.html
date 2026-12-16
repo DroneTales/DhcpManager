@@ -1,38 +1,38 @@
 {% extends "base.html" %}
-{% block title %}{% if target %}Изменение пользователя{% else %}Новый пользователь{% endif %} · {{ app_name }}{% endblock %}
+{% block title %}{% if target %}{{ t("Изменение пользователя") }}{% else %}{{ t("Новый пользователь") }}{% endif %} · {{ app_name }}{% endblock %}
 
 {% block content %}
 {% set self_edit = target and target.id == current_user.id %}
 <div class="page-header">
     <div>
-        <h1>{% if target %}Изменить пользователя{% else %}Новый пользователь{% endif %}</h1>
-        <p class="page-subtitle">{% if target %}Учётная запись «{{ target.username }}».{% else %}Создание учётной записи DHCP Manager.{% endif %}</p>
+        <h1>{% if target %}{{ t("Изменить пользователя") }}{% else %}{{ t("Новый пользователь") }}{% endif %}</h1>
+        <p class="page-subtitle">{% if target %}{{ t("Учётная запись «{p0}».", p0=(target.username)) }}{% else %}{{ t("Создание учётной записи DHCP Manager.") }}{% endif %}</p>
     </div>
-    <a class="btn btn-outline-secondary" href="/users"><i class="fa-solid fa-arrow-left me-1"></i>К списку</a>
+    <a class="btn btn-outline-secondary" href="/users"><i class="fa-solid fa-arrow-left me-1"></i>{{ t("К списку") }}</a>
 </div>
 
 {% if error %}
-<div class="alert alert-danger" role="alert"><i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}</div>
+<div class="alert alert-danger" role="alert"><i class="fa-solid fa-circle-exclamation me-1"></i>{{ t(error) }}</div>
 {% endif %}
 
 <form method="post" action="{% if target %}/users/{{ target.id }}/edit{% else %}/users/new{% endif %}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="card info-card section-basic mb-3">
-        <div class="card-header"><i class="fa-solid fa-user"></i><span>Учётная запись</span></div>
+        <div class="card-header"><i class="fa-solid fa-user"></i><span>{{ t("Учётная запись") }}</span></div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label" for="username">Имя пользователя *</label>
+                    <label class="form-label" for="username">{{ t("Имя пользователя *") }}</label>
                     <input class="form-control" id="username" name="username" value="{{ form_values.username or '' }}"
                            required minlength="3" maxlength="100" autocomplete="off" autofocus>
-                    <div class="form-help">Латинские буквы, цифры, точка, дефис и подчёркивание.</div>
+                    <div class="form-help">{{ t("Латинские буквы, цифры, точка, дефис и подчёркивание.") }}</div>
                 </div>
                 {% if not target %}
                 <div class="col-md-6">
-                    <label class="form-label" for="password">Временный пароль *</label>
+                    <label class="form-label" for="password">{{ t("Временный пароль *") }}</label>
                     <input class="form-control" type="password" id="password" name="password"
                            required minlength="8" autocomplete="new-password">
-                    <div class="form-help">Не менее 8 символов. Сообщите его пользователю.</div>
+                    <div class="form-help">{{ t("Не менее 8 символов. Сообщите его пользователю.") }}</div>
                 </div>
                 {% endif %}
             </div>
@@ -40,7 +40,7 @@
     </div>
 
     <div class="card info-card section-users mb-3">
-        <div class="card-header"><i class="fa-solid fa-user-shield"></i><span>Роль</span></div>
+        <div class="card-header"><i class="fa-solid fa-user-shield"></i><span>{{ t("Роль") }}</span></div>
         <div class="card-body">
             <div class="form-check form-switch">
                 {% if self_edit %}
@@ -50,9 +50,9 @@
                 <input class="form-check-input" type="checkbox" id="is_admin" name="is_admin"
                        {% if form_values.is_admin %}checked{% endif %}>
                 {% endif %}
-                <label class="form-check-label fw-semibold" for="is_admin">Администратор</label>
+                <label class="form-check-label fw-semibold" for="is_admin">{{ t("Администратор") }}</label>
             </div>
-            <div class="form-help mt-1">Администратор может всё: управлять конфигурацией, пользователями, паролями и правами. Флаги ниже не ограничивают администратора.</div>
+            <div class="form-help mt-1">{{ t("Администратор может всё: управлять конфигурацией, пользователями, паролями и правами. Флаги ниже не ограничивают администратора.") }}</div>
             <div class="form-check form-switch mt-3">
                 {% if self_edit %}
                 <input type="hidden" name="is_active" value="on">
@@ -61,62 +61,62 @@
                 <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
                        {% if form_values.is_active is not defined or form_values.is_active %}checked{% endif %}>
                 {% endif %}
-                <label class="form-check-label" for="is_active">Учётная запись активна</label>
+                <label class="form-check-label" for="is_active">{{ t("Учётная запись активна") }}</label>
             </div>
             <div class="form-check mt-2">
                 <input class="form-check-input" type="checkbox" id="must_change_password" name="must_change_password"
                        {% if form_values.must_change_password %}checked{% endif %}>
                 <label class="form-check-label" for="must_change_password">
-                    Требовать смену пароля при следующем входе
+                    {{ t("Требовать смену пароля при следующем входе") }}
                 </label>
             </div>
             {% if target and target.must_change_password %}
-            <div class="form-help mt-1">У пользователя уже установлен этот флаг. Он действует до успешной смены пароля.</div>
+            <div class="form-help mt-1">{{ t("У пользователя уже установлен этот флаг. Он действует до успешной смены пароля.") }}</div>
             {% endif %}
         </div>
     </div>
 
     <div class="card info-card section-global mb-3">
-        <div class="card-header"><i class="fa-solid fa-key"></i><span>Права пользователя</span></div>
+        <div class="card-header"><i class="fa-solid fa-key"></i><span>{{ t("Права пользователя") }}</span></div>
         <div class="card-body">
             <div class="form-check mb-2">
                 <input class="form-check-input perm-check" type="checkbox" id="can_view_config" name="can_view_config"
                        {% if form_values.can_view_config %}checked{% endif %}>
-                <label class="form-check-label" for="can_view_config">Чтение конфигурации <span class="text-secondary">— просмотр записей, сетей, параметров и исходного файла</span></label>
+                <label class="form-check-label" for="can_view_config">{{ t("Чтение конфигурации") }} <span class="text-secondary">{{ t("— просмотр записей, сетей, параметров и исходного файла") }}</span></label>
             </div>
             <div class="form-check mb-2">
                 <input class="form-check-input perm-check" type="checkbox" id="can_edit_config" name="can_edit_config"
                        {% if form_values.can_edit_config %}checked{% endif %}>
-                <label class="form-check-label" for="can_edit_config">Изменение конфигурации <span class="text-secondary">— добавление, изменение и удаление; подразумевает чтение</span></label>
+                <label class="form-check-label" for="can_edit_config">{{ t("Изменение конфигурации") }} <span class="text-secondary">{{ t("— добавление, изменение и удаление; подразумевает чтение") }}</span></label>
             </div>
             <div class="form-check">
                 <input class="form-check-input perm-check" type="checkbox" id="can_change_own_password"
                        name="can_change_own_password"
                        {% if form_values.can_change_own_password is not defined or form_values.can_change_own_password %}checked{% endif %}>
-                <label class="form-check-label" for="can_change_own_password">Смена собственного пароля</label>
+                <label class="form-check-label" for="can_change_own_password">{{ t("Смена собственного пароля") }}</label>
             </div>
             <div class="form-help mt-2">
                 <i class="fa-solid fa-circle-info me-1"></i>
-                Пользователь без права смены пароля всё равно сможет выполнить обязательную первичную смену временного пароля.
+                {{ t("Пользователь без права смены пароля всё равно сможет выполнить обязательную первичную смену временного пароля.") }}
             </div>
         </div>
     </div>
 
     <div class="d-flex gap-2 mb-4">
-        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1"></i>Сохранить</button>
-        <a class="btn btn-outline-secondary" href="/users">Отмена</a>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1"></i>{{ t("Сохранить") }}</button>
+        <a class="btn btn-outline-secondary" href="/users">{{ t("Отмена") }}</a>
     </div>
 </form>
 
 {% if target %}
 <div class="card info-card section-users mb-4">
-    <div class="card-header"><i class="fa-solid fa-key"></i><span>Пароль</span></div>
+    <div class="card-header"><i class="fa-solid fa-key"></i><span>{{ t("Пароль") }}</span></div>
     <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <div class="text-secondary small">Администратор может задать новый временный пароль. Текущие сессии пользователя завершатся.</div>
+        <div class="text-secondary small">{{ t("Администратор может задать новый временный пароль. Текущие сессии пользователя завершатся.") }}</div>
         {% if target.id != current_user.id %}
-        <a class="btn btn-sm btn-outline-secondary" href="/users/{{ target.id }}/reset-password">Сбросить пароль</a>
+        <a class="btn btn-sm btn-outline-secondary" href="/users/{{ target.id }}/reset-password">{{ t("Сбросить пароль") }}</a>
         {% else %}
-        <a class="btn btn-sm btn-outline-secondary" href="/change-password">Сменить свой пароль</a>
+        <a class="btn btn-sm btn-outline-secondary" href="/change-password">{{ t("Сменить свой пароль") }}</a>
         {% endif %}
     </div>
 </div>

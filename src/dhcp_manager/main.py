@@ -15,7 +15,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from .backends import BackendError, DhcpBackend, create_backend
 from .bootstrap import ensure_default_admin
 from .config import AppSettings
-from .database import Base, make_engine, make_session_factory
+from .database import Base, ensure_schema_upgrades, make_engine, make_session_factory
+from .i18n import tr
 from .models import User  # noqa: F401 - imported for table metadata
 from .routers import auth, changes, home, networks, records, users
 from .routers import settings as settings_routes
@@ -46,6 +47,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         Base.metadata.create_all(bind=engine)
+        ensure_schema_upgrades(engine)
         temporary_password = ensure_default_admin(session_factory, settings)
         if temporary_password:
             logger.warning(
@@ -103,8 +105,8 @@ def create_app(
             request,
             "error.html",
             user=user,
-            title="Ошибка DHCP-сервера",
-            message=str(exc),
+            title=tr(request, "Ошибка DHCP-сервера"),
+            message=tr(request, str(exc)),
             status_code=503,
         )
 
@@ -127,12 +129,13 @@ def create_app(
             message = "Запрошенная страница или объект не найдены."
         elif exc.status_code == 405 and message == "Method Not Allowed":
             message = "Этот адрес не принимает такой тип запроса."
+        message = tr(request, message)
         user = getattr(request.state, "current_user", None)
         return render(
             request,
             "error.html",
             user=user,
-            title=titles.get(exc.status_code, "Ошибка запроса"),
+            title=tr(request, titles.get(exc.status_code, "Ошибка запроса")),
             message=message,
             status_code=exc.status_code,
         )

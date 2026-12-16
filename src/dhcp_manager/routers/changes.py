@@ -9,6 +9,7 @@ from ..backends import BackendError
 from ..csrf import verify_csrf
 from ..deps import require_edit_config
 from ..flash import add_flash
+from ..i18n import tr
 from ..models import User
 from ..templating import render
 
@@ -57,7 +58,7 @@ async def apply_change(
             "changes/preview.html",
             user=user,
             pending=pending,
-            error=str(exc),
+            error=tr(request, str(exc)),
             apply_output=None,
             rolled_back=False,
             status_code=503,
@@ -66,8 +67,11 @@ async def apply_change(
         request.app.state.pending_store.delete(token)
         add_flash(
             request,
-            "Конфигурация уже изменилась после создания предпросмотра. "
-            "Изменения не применены; откройте форму заново.",
+            tr(
+                request,
+                "Конфигурация уже изменилась после создания предпросмотра. "
+                "Изменения не применены; откройте форму заново.",
+            ),
             "warning",
         )
         return RedirectResponse(pending.redirect_to, status_code=303)
@@ -79,7 +83,7 @@ async def apply_change(
             "changes/preview.html",
             user=user,
             pending=pending,
-            error=str(exc),
+            error=tr(request, str(exc)),
             apply_output=None,
             rolled_back=False,
             status_code=503,
@@ -87,15 +91,15 @@ async def apply_change(
     request.app.state.status_cache.invalidate()
     if result.ok:
         request.app.state.pending_store.delete(token)
-        add_flash(request, result.message)
+        add_flash(request, tr(request, result.message))
         return RedirectResponse(pending.redirect_to, status_code=303)
-    add_flash(request, result.message, "danger")
+    add_flash(request, tr(request, result.message), "danger")
     return render(
         request,
         "changes/preview.html",
         user=user,
         pending=pending,
-        error=result.message,
+        error=tr(request, result.message),
         apply_output=result.output,
         rolled_back=result.rolled_back,
         status_code=409,
@@ -111,6 +115,5 @@ async def cancel_change(
     pending = _pending(request, token, user)
     await verify_csrf(request)
     request.app.state.pending_store.delete(token)
-    add_flash(request, "Изменения отменены.", "info")
+    add_flash(request, tr(request, "Изменения отменены."), "info")
     return RedirectResponse(pending.redirect_to, status_code=303)
-

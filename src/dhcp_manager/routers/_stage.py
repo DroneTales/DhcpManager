@@ -7,6 +7,7 @@ from fastapi.responses import RedirectResponse
 
 from ..backends import ConfigSnapshot, DhcpConfig
 from ..flash import add_flash
+from ..i18n import tr
 from ..models import User
 from ..services.staging import stage_change, writes_allowed
 from ..templating import render
@@ -16,15 +17,26 @@ def deny_if_not_writable(request: Request, redirect_to: str) -> RedirectResponse
     allowed, reason = writes_allowed(request)
     if allowed:
         return None
-    add_flash(request, f"Изменение конфигурации недоступно: {reason}", "danger")
+    add_flash(
+        request,
+        tr(
+            request,
+            "Изменение конфигурации недоступно: {reason}",
+            reason=tr(request, reason),
+        ),
+        "danger",
+    )
     return RedirectResponse(redirect_to, status_code=303)
 
 
 def revision_conflict(request: Request, redirect_to: str) -> RedirectResponse:
     add_flash(
         request,
-        "Конфигурация уже изменилась после открытия формы. "
-        "Обновите страницу и внесите изменения снова.",
+        tr(
+            request,
+            "Конфигурация уже изменилась после открытия формы. "
+            "Обновите страницу и внесите изменения снова.",
+        ),
         "warning",
     )
     return RedirectResponse(redirect_to, status_code=303)
@@ -68,7 +80,7 @@ def stage_response(
     if result.token:
         return RedirectResponse(f"/changes/{result.token}", status_code=303)
     if result.unchanged:
-        add_flash(request, "Изменения не обнаружены.", "info")
+        add_flash(request, tr(request, "Изменения не обнаружены."), "info")
         return RedirectResponse(redirect_to, status_code=303)
     return render(
         request,
@@ -79,7 +91,7 @@ def stage_response(
         issues=result.issues,
         form_errors=[],
         native_result=result.native,
-        error=result.error,
+        error=tr(request, result.error) if result.error else None,
         **context,
         status_code=status_code,
     )

@@ -9,6 +9,7 @@ from dhcp_manager.backends.models import Reservation, ScopeOptions
 
 from ..csrf import verify_csrf
 from ..deps import require_edit_config, require_view_config
+from ..i18n import language_for_request, tr
 from ..models import User
 from ..services.config_view import effective_for_reservation, subnet_for_ip
 from ..services.forms import fill_scope_options, normalise_mac
@@ -147,7 +148,7 @@ async def record_new_submit(
     mac = normalise_mac(str(form.get("mac") or ""))
     ip = str(form.get("ip") or "").strip()
     options = ScopeOptions()
-    form_errors = fill_scope_options(form, options)
+    form_errors = fill_scope_options(form, options, language_for_request(request))
     reservation = Reservation(name=name, mac=mac, ip=ip, options=options)
     if not form_errors:
         config.reservations.append(reservation)
@@ -156,7 +157,12 @@ async def record_new_submit(
         user,
         snapshot,
         config,
-        description=f"Добавление закрепления «{name or 'без имени'}» ({ip or '—'})",
+        description=tr(
+            request,
+            "Добавление закрепления «{name}» ({ip})",
+            name=name or tr(request, "без имени"),
+            ip=ip or "—",
+        ),
         redirect_to=redirect_to,
         template_name="records/form.html",
         reservation=None,
@@ -207,13 +213,13 @@ async def record_edit_submit(
     reservation.name = str(form.get("name") or "").strip()
     reservation.mac = normalise_mac(str(form.get("mac") or ""))
     reservation.ip = str(form.get("ip") or "").strip()
-    form_errors = fill_scope_options(form, reservation.options)
+    form_errors = fill_scope_options(form, reservation.options, language_for_request(request))
     return stage_response(
         request,
         user,
         snapshot,
         snapshot.config,
-        description=f"Изменение закрепления «{old_label}»",
+        description=tr(request, "Изменение закрепления «{name}»", name=old_label),
         redirect_to=redirect_to,
         template_name="records/form.html",
         reservation=reservation,
@@ -246,9 +252,8 @@ async def record_delete(
         user,
         snapshot,
         snapshot.config,
-        description=f"Удаление закрепления «{label}»",
+        description=tr(request, "Удаление закрепления «{name}»", name=label),
         redirect_to="/records",
         template_name="records/list.html",
         **_list_context(snapshot.config, ""),
     )
-

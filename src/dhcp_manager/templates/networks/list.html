@@ -1,20 +1,20 @@
 {% extends "base.html" %}
-{% from "_macros.html" import feedback %}
-{% block title %}Сети и пулы · {{ app_name }}{% endblock %}
+{% from "_macros.html" import feedback with context %}
+{% block title %}{{ t("Сети и пулы · {p0}", p0=(app_name)) }}{% endblock %}
 
 {% block content %}
 {% set can_edit = current_user.may_edit_config and dhcp_status and dhcp_status.healthy %}
 <div class="page-header">
     <div>
-        <h1>Сети и пулы</h1>
-        <p class="page-subtitle">Подсети, динамические диапазоны и параметры пулов.</p>
+        <h1>{{ t("Сети и пулы") }}</h1>
+        <p class="page-subtitle">{{ t("Подсети, динамические диапазоны и параметры пулов.") }}</p>
     </div>
     <div class="btn-toolbar-wrap">
         {% if not current_user.may_edit_config %}
-        <span class="badge badge-soft"><i class="fa-solid fa-eye me-1"></i>Только чтение</span>
+        <span class="badge badge-soft"><i class="fa-solid fa-eye me-1"></i>{{ t("Только чтение") }}</span>
         {% endif %}
         {% if can_edit %}
-        <a class="btn btn-primary" href="/networks/new"><i class="fa-solid fa-plus me-1"></i>Добавить сеть</a>
+        <a class="btn btn-primary" href="/networks/new"><i class="fa-solid fa-plus me-1"></i>{{ t("Добавить сеть") }}</a>
         {% endif %}
     </div>
 </div>
@@ -25,8 +25,8 @@
 <div class="card info-card section-basic">
     <div class="card-body empty-state">
         <i class="fa-solid fa-network-wired d-block"></i>
-        <p class="mb-3">В конфигурации пока нет ни одной подсети.</p>
-        {% if can_edit %}<a class="btn btn-primary btn-sm" href="/networks/new">Добавить первую сеть</a>{% endif %}
+        <p class="mb-3">{{ t("В конфигурации пока нет ни одной подсети.") }}</p>
+        {% if can_edit %}<a class="btn btn-primary btn-sm" href="/networks/new">{{ t("Добавить первую сеть") }}</a>{% endif %}
     </div>
 </div>
 {% endif %}
@@ -43,37 +43,37 @@
             </div>
             <div class="option-chips mt-2">
                 {% if subnet.options.routers %}
-                <span class="option-chip"><i class="fa-solid fa-door-open"></i>Шлюз {{ subnet.options.routers|join(', ') }}</span>
-                {% else %}<span class="option-chip text-secondary">Шлюз наследуется</span>{% endif %}
+                <span class="option-chip"><i class="fa-solid fa-door-open"></i>{{ t("Шлюз {p0}", p0=(subnet.options.routers|join(', '))) }}</span>
+                {% else %}<span class="option-chip text-secondary">{{ t("Шлюз наследуется") }}</span>{% endif %}
                 {% if subnet.options.dns_servers %}
                 <span class="option-chip"><i class="fa-solid fa-globe"></i>DNS {{ subnet.options.dns_servers|join(', ') }}</span>
-                {% else %}<span class="option-chip text-secondary">DNS наследуется</span>{% endif %}
+                {% else %}<span class="option-chip text-secondary">{{ t("DNS наследуется") }}</span>{% endif %}
                 {% if subnet.options.domain_name %}
                 <span class="option-chip"><i class="fa-solid fa-tag"></i>{{ subnet.options.domain_name }}</span>
                 {% endif %}
                 {% if subnet.options.default_lease_time %}
-                <span class="option-chip"><i class="fa-regular fa-clock"></i>аренда {{ subnet.options.default_lease_time }} с</span>
+                <span class="option-chip"><i class="fa-regular fa-clock"></i>{{ t("аренда {p0} с", p0=(subnet.options.default_lease_time)) }}</span>
                 {% endif %}
             </div>
         </div>
         <div class="btn-toolbar-wrap">
             {% if current_user.may_view_config %}
-            <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/edit" title="Изменить сеть">
-                <i class="fa-solid fa-pen"></i> Изменить
+            <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/edit" title="{{ t("Изменить сеть") }}">
+                <i class="fa-solid fa-pen"></i> {{ t("Изменить") }}
             </a>
             {% endif %}
             {% if can_edit %}
             <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/ranges/new">
-                <i class="fa-solid fa-plus"></i> Диапазон
+                <i class="fa-solid fa-plus"></i> {{ t("Диапазон") }}
             </a>
             <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/pools/new">
-                <i class="fa-solid fa-plus"></i> Пул
+                <i class="fa-solid fa-plus"></i> {{ t("Пул") }}
             </a>
             <form method="post" action="/networks/{{ ni }}/delete" class="inline-form"
-                  onsubmit="return confirm('Удалить сеть? Закрепления, которые останутся вне сетей, должны быть удалены или перенесены заранее.');">
+                  data-confirm="{{ t("Удалить сеть? Закрепления, которые останутся вне сетей, должны быть удалены или перенесены заранее.") }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="revision" value="{{ snapshot.revision }}">
-                <button class="btn btn-sm btn-outline-danger" type="submit" title="Удалить сеть"><i class="fa-solid fa-trash"></i></button>
+                <button class="btn btn-sm btn-outline-danger" type="submit" title="{{ t("Удалить сеть") }}"><i class="fa-solid fa-trash"></i></button>
             </form>
             {% endif %}
         </div>
@@ -87,9 +87,9 @@
                 <div>
                     <div class="fw-semibold">
                         {% if pool.implicit %}
-                        <i class="fa-solid fa-arrows-left-right me-1 text-warning"></i>Основной диапазон
+                        <i class="fa-solid fa-arrows-left-right me-1 text-warning"></i>{{ t("Основной диапазон") }}
                         {% else %}
-                        <i class="fa-solid fa-layer-group me-1 text-warning"></i>Пул {{ loop.index }}
+                        <i class="fa-solid fa-layer-group me-1 text-warning"></i>{{ t("Пул {p0}", p0=(loop.index)) }}
                         {% endif %}
                     </div>
                     {% if pool.ranges %}
@@ -99,27 +99,27 @@
                         {% endfor %}
                     </div>
                     {% else %}
-                    <div class="text-secondary small mt-1">Диапазоны не заданы.</div>
+                    <div class="text-secondary small mt-1">{{ t("Диапазоны не заданы.") }}</div>
                     {% endif %}
                     {% if not pool.implicit %}
                     <div class="option-chips mt-2">
                         {% if pool.options.routers %}<span class="option-chip"><i class="fa-solid fa-door-open"></i>{{ pool.options.routers|join(', ') }}</span>{% endif %}
                         {% if pool.options.dns_servers %}<span class="option-chip"><i class="fa-solid fa-globe"></i>{{ pool.options.dns_servers|join(', ') }}</span>{% endif %}
-                        {% if pool.options.default_lease_time %}<span class="option-chip"><i class="fa-regular fa-clock"></i>{{ pool.options.default_lease_time }} с</span>{% endif %}
-                        {% if not pool.options.routers and not pool.options.dns_servers and not pool.options.default_lease_time %}<span class="option-chip text-secondary">Параметры наследуются от сети</span>{% endif %}
+                        {% if pool.options.default_lease_time %}<span class="option-chip"><i class="fa-regular fa-clock"></i>{{ t("{p0} с", p0=(pool.options.default_lease_time)) }}</span>{% endif %}
+                        {% if not pool.options.routers and not pool.options.dns_servers and not pool.options.default_lease_time %}<span class="option-chip text-secondary">{{ t("Параметры наследуются от сети") }}</span>{% endif %}
                     </div>
                     {% endif %}
                 </div>
                 {% if can_edit %}
                 <div class="d-flex gap-1">
-                    <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/pools/{{ pi }}/edit" title="Изменить диапазоны{% if not pool.implicit %} и параметры{% endif %}">
+                    <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/pools/{{ pi }}/edit" title="{{ t('Изменить диапазоны и параметры') if not pool.implicit else t('Изменить диапазоны') }}">
                         <i class="fa-solid fa-pen"></i>
                     </a>
                     <form method="post" action="/networks/{{ ni }}/pools/{{ pi }}/delete" class="inline-form"
-                          onsubmit="return confirm('Удалить этот диапазон/пул? Закреплённые адреса не удаляются.');">
+                          data-confirm="{{ t("Удалить этот диапазон/пул? Закреплённые адреса не удаляются.") }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <input type="hidden" name="revision" value="{{ snapshot.revision }}">
-                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Удалить"><i class="fa-solid fa-trash"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" type="submit" title="{{ t("Удалить") }}"><i class="fa-solid fa-trash"></i></button>
                     </form>
                 </div>
                 {% endif %}
@@ -127,11 +127,11 @@
         </div>
         {% endfor %}
         {% else %}
-        <div class="text-secondary small">Динамических диапазонов нет. В этой сети можно выдавать только закреплённые адреса.</div>
+        <div class="text-secondary small">{{ t("Динамических диапазонов нет. В этой сети можно выдавать только закреплённые адреса.") }}</div>
         {% endif %}
         {% if subnet.extras %}
         <details class="advanced mt-3">
-            <summary>Сохранённые директивы этого блока ({{ subnet.extras|length }})</summary>
+            <summary>{{ t("Сохранённые директивы этого блока ({p0})", p0=(subnet.extras|length)) }}</summary>
             <pre class="small mt-2 mb-0 p-2 rounded border" style="white-space: pre-wrap;">{{ subnet.extras|join('\n') }}</pre>
         </details>
         {% endif %}

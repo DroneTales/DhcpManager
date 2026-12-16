@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse
 
 from ..csrf import verify_csrf
 from ..deps import require_edit_config, require_view_config
+from ..i18n import language_for_request, tr
 from ..models import User
 from ..services.forms import fill_scope_options
 from ..templating import render
@@ -46,21 +47,20 @@ async def settings_submit(
     if form.get("revision") != snapshot.revision:
         return revision_conflict(request, redirect_to)
     config = snapshot.config
-    form_errors = fill_scope_options(form, config.server_options)
+    form_errors = fill_scope_options(form, config.server_options, language_for_request(request))
     config.authoritative = form.get("authoritative") == "on"
     config.next_server = str(form.get("next_server") or "").strip()
     config.boot_file = str(form.get("boot_file") or "").strip()
     if "\n" in config.boot_file or "\r" in config.boot_file:
-        form_errors.append("Имя загрузочного файла не должно содержать перевод строки.")
+        form_errors.append(tr(request, "Имя загрузочного файла не должно содержать перевод строки."))
     return stage_response(
         request,
         user,
         snapshot,
         config,
-        description="Изменение глобальных параметров DHCP",
+        description=tr(request, "Изменение глобальных параметров DHCP"),
         redirect_to=redirect_to,
         template_name="settings/form.html",
         revision=snapshot.revision,
         form_errors=form_errors,
     )
-

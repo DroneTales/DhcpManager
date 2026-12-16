@@ -13,6 +13,7 @@ from dhcp_manager.backends import (
     ValidationIssue,
     ValidationResult,
 )
+from dhcp_manager.i18n import language_for_request, translate_text
 
 from .status import StatusSnapshot
 
@@ -37,8 +38,10 @@ def writes_allowed(request: Request) -> tuple[bool, str]:
     if snapshot.error:
         return False, snapshot.error
     if snapshot.probe is not None:
-        return False, snapshot.probe.detail or "ISC DHCP недоступен."
-    return False, "Состояние ISC DHCP неизвестно."
+        return False, snapshot.probe.detail or translate_text(
+            language_for_request(request), "ISC DHCP недоступен."
+        )
+    return False, translate_text(language_for_request(request), "Состояние ISC DHCP неизвестно.")
 
 
 def stage_change(
@@ -51,14 +54,21 @@ def stage_change(
     redirect_to: str,
 ) -> StageResult:
     backend = request.app.state.backend
-    issues = backend.validate_config(config)
+    language = language_for_request(request)
+    issues = backend.validate_config(config, language=language)
     errors = [issue for issue in issues if issue.severity == "error"]
     if errors:
         return StageResult(issues=issues)
     try:
         candidate = backend.render_config(config)
     except Exception as exc:
-        return StageResult(error=f"Не удалось сформировать конфигурацию: {exc}")
+        return StageResult(
+            error=translate_text(
+                language,
+                "Не удалось сформировать конфигурацию: {error}",
+                error=exc,
+            )
+        )
     if candidate == snapshot.source_text:
         return StageResult(unchanged=True)
     try:
@@ -76,4 +86,3 @@ def stage_change(
         redirect_to=redirect_to,
     )
     return StageResult(token=pending.token)
-

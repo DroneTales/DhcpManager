@@ -44,6 +44,7 @@ dhcp_manager = [
     "templates/status/*.html",
     "templates/config/*.html",
     "templates/profile/*.html",
+    "locales/*.json",
     "static/css/*.css",
     "static/js/*.js",
     "static/favicon.svg",

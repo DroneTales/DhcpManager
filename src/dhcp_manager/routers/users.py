@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from ..csrf import verify_csrf
 from ..deps import get_db, require_admin
 from ..flash import add_flash
+from ..i18n import tr
 from ..models import User
 from ..security import MIN_PASSWORD_LENGTH, hash_password
 from ..templating import render
@@ -117,7 +118,11 @@ async def new_user_submit(
     _normalise_flags(data)
     error = _validate_username(db, data["username"])
     if error is None and len(data["password"]) < MIN_PASSWORD_LENGTH:
-        error = f"Пароль должен содержать не менее {MIN_PASSWORD_LENGTH} символов."
+        error = tr(
+            request,
+            "Пароль должен содержать не менее {n} символов.",
+            n=MIN_PASSWORD_LENGTH,
+        )
     if (
         error is None
         and not data["is_active"]
@@ -132,7 +137,7 @@ async def new_user_submit(
             user=user,
             target=None,
             form_values=data,
-            error=error,
+            error=tr(request, error) if error else None,
             status_code=422,
         )
     target = User(
@@ -147,7 +152,7 @@ async def new_user_submit(
     )
     db.add(target)
     db.commit()
-    add_flash(request, f"Пользователь «{target.username}» создан.")
+    add_flash(request, tr(request, "Пользователь «{p0}» создан.", p0=target.username))
     return RedirectResponse("/users", status_code=303)
 
 
@@ -200,7 +205,7 @@ async def edit_user_submit(
             user=user,
             target=target,
             form_values=data,
-            error=error,
+            error=tr(request, error) if error else None,
             status_code=422,
         )
     target.username = data["username"]
@@ -213,7 +218,7 @@ async def edit_user_submit(
     if not target.is_active:
         target.session_version += 1
     db.commit()
-    add_flash(request, f"Пользователь «{target.username}» сохранён.")
+    add_flash(request, tr(request, "Пользователь «{p0}» сохранён.", p0=target.username))
     return RedirectResponse("/users", status_code=303)
 
 
@@ -226,7 +231,11 @@ def reset_password_form(
 ):
     target = _get_target(db, user_id)
     if target.id == user.id:
-        add_flash(request, "Для смены собственного пароля используйте раздел «Сменить пароль».", "warning")
+        add_flash(
+            request,
+            tr(request, "Для смены собственного пароля используйте раздел «Сменить пароль»."),
+            "warning",
+        )
         return RedirectResponse("/users", status_code=303)
     return render(
         request,
@@ -253,7 +262,11 @@ async def reset_password_submit(
     must_change = form.get("must_change_password") == "on"
     error = None
     if len(new_password) < MIN_PASSWORD_LENGTH:
-        error = f"Пароль должен содержать не менее {MIN_PASSWORD_LENGTH} символов."
+        error = tr(
+            request,
+            "Пароль должен содержать не менее {n} символов.",
+            n=MIN_PASSWORD_LENGTH,
+        )
     if error:
         return render(
             request,
@@ -261,7 +274,7 @@ async def reset_password_submit(
             user=user,
             target=target,
             must_change_password=must_change,
-            error=error,
+            error=tr(request, error) if error else None,
             status_code=422,
         )
     target.password_hash = hash_password(new_password)
@@ -270,7 +283,11 @@ async def reset_password_submit(
     db.commit()
     add_flash(
         request,
-        f"Пароль пользователя «{target.username}» изменён; его активные сессии завершены.",
+        tr(
+            request,
+            "Пароль пользователя «{p0}» изменён; его активные сессии завершены.",
+            p0=target.username,
+        ),
     )
     return RedirectResponse("/users", status_code=303)
 
@@ -285,13 +302,17 @@ async def delete_user(
     target = _get_target(db, user_id)
     await verify_csrf(request)
     if target.id == user.id:
-        add_flash(request, "Нельзя удалить собственную учётную запись.", "danger")
+        add_flash(request, tr(request, "Нельзя удалить собственную учётную запись."), "danger")
         return RedirectResponse("/users", status_code=303)
     if target.is_admin and target.is_active and _active_admin_count(db, excluding_id=target.id) == 0:
-        add_flash(request, "Нельзя удалить последнего активного администратора.", "danger")
+        add_flash(
+            request,
+            tr(request, "Нельзя удалить последнего активного администратора."),
+            "danger",
+        )
         return RedirectResponse("/users", status_code=303)
     username = target.username
     db.delete(target)
     db.commit()
-    add_flash(request, f"Пользователь «{username}» удалён.")
+    add_flash(request, tr(request, "Пользователь «{p0}» удалён.", p0=username))
     return RedirectResponse("/users", status_code=303)

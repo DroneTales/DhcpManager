@@ -44,7 +44,9 @@ class DhcpBackend(ABC):
         """Read the native config from disk and parse it into the common model."""
 
     @abstractmethod
-    def validate_config(self, config: DhcpConfig) -> list[ValidationIssue]:
+    def validate_config(
+        self, config: DhcpConfig, language: str = "ru"
+    ) -> list[ValidationIssue]:
         """Validate the common model before rendering it."""
 
     @abstractmethod
@@ -61,4 +63,3 @@ class DhcpBackend(ABC):
 
     def read_raw_config(self) -> str:
         return self.load_config().source_text
-

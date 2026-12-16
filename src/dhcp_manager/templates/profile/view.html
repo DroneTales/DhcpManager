@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Профиль · {{ app_name }}{% endblock %}
+{% block title %}{{ t("Профиль · {p0}", p0=(app_name)) }}{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>Профиль</h1>
-        <p class="page-subtitle">Учётная запись DHCP Manager.</p>
+        <h1>{{ t("Профиль") }}</h1>
+        <p class="page-subtitle">{{ t("Учётная запись DHCP Manager.") }}</p>
     </div>
     {% if current_user.may_change_password %}
     <a href="/change-password" class="btn btn-outline-primary">
-        <i class="fa-solid fa-key me-1"></i>Сменить пароль
+        <i class="fa-solid fa-key me-1"></i>{{ t("Сменить пароль") }}
     </a>
     {% endif %}
 </div>
@@ -17,35 +17,70 @@
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card info-card section-users">
-            <div class="card-header"><i class="fa-solid fa-id-card"></i><span>Учётная запись</span></div>
+            <div class="card-header"><i class="fa-solid fa-id-card"></i><span>{{ t("Учётная запись") }}</span></div>
             <div class="card-body">
-                <div class="stat-line"><span class="label">Имя пользователя</span><strong>{{ current_user.username }}</strong></div>
-                <div class="stat-line"><span class="label">Роль</span><strong>{{ current_user.display_role }}</strong></div>
-                <div class="stat-line"><span class="label">Смена собственного пароля</span>
-                    <span>{% if current_user.may_change_password %}<i class="fa-solid fa-check text-success me-1"></i>разрешена{% else %}запрещена{% endif %}</span>
+                <div class="stat-line"><span class="label">{{ t("Имя пользователя") }}</span><strong>{{ current_user.username }}</strong></div>
+                <div class="stat-line"><span class="label">{{ t("Роль") }}</span><strong>{{ t("Администратор") if current_user.is_admin else t("Пользователь") }}</strong></div>
+                <div class="stat-line"><span class="label">{{ t("Смена собственного пароля") }}</span>
+                    <span>{% if current_user.may_change_password %}<i class="fa-solid fa-check text-success me-1"></i>{{ t("разрешена") }}{% else %}{{ t("запрещена") }}{% endif %}</span>
                 </div>
-                <div class="stat-line"><span class="label">Состояние</span>
-                    <span>{% if current_user.is_active %}<span class="badge text-bg-success">Активна</span>{% else %}<span class="badge text-bg-secondary">Отключена</span>{% endif %}</span>
+                <div class="stat-line"><span class="label">{{ t("Состояние") }}</span>
+                    <span>{% if current_user.is_active %}<span class="badge text-bg-success">{{ t("Активна") }}</span>{% else %}<span class="badge text-bg-secondary">{{ t("Отключена") }}</span>{% endif %}</span>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-lg-5">
         <div class="card info-card section-global">
-            <div class="card-header"><i class="fa-solid fa-shield-halved"></i><span>Права</span></div>
+            <div class="card-header"><i class="fa-solid fa-shield-halved"></i><span>{{ t("Права") }}</span></div>
             <div class="card-body">
                 {% if current_user.is_admin %}
-                <p class="mb-2">Администратор имеет полный доступ, включая управление пользователями. Индивидуальные права для этой роли не применяются.</p>
+                <p class="mb-2">{{ t("Администратор имеет полный доступ, включая управление пользователями. Индивидуальные права для этой роли не применяются.") }}</p>
                 {% else %}
                 <ul class="list-unstyled-tight">
-                    <li><i class="fa-solid {{ 'fa-check text-success' if current_user.can_view_config else 'fa-xmark text-secondary' }} me-2"></i>Чтение конфигурации</li>
-                    <li><i class="fa-solid {{ 'fa-check text-success' if current_user.can_edit_config else 'fa-xmark text-secondary' }} me-2"></i>Изменение конфигурации</li>
-                    <li><i class="fa-solid {{ 'fa-check text-success' if current_user.can_change_own_password else 'fa-xmark text-secondary' }} me-2"></i>Смена собственного пароля</li>
+                    <li><i class="fa-solid {{ 'fa-check text-success' if current_user.can_view_config else 'fa-xmark text-secondary' }} me-2"></i>{{ t("Чтение конфигурации") }}</li>
+                    <li><i class="fa-solid {{ 'fa-check text-success' if current_user.can_edit_config else 'fa-xmark text-secondary' }} me-2"></i>{{ t("Изменение конфигурации") }}</li>
+                    <li><i class="fa-solid {{ 'fa-check text-success' if current_user.can_change_own_password else 'fa-xmark text-secondary' }} me-2"></i>{{ t("Смена собственного пароля") }}</li>
                 </ul>
                 {% endif %}
             </div>
         </div>
     </div>
 </div>
-{% endblock %}
 
+{% if preferences_error %}
+<div class="alert alert-danger mt-3" role="alert">{{ t(preferences_error) }}</div>
+{% endif %}
+
+<div class="card info-card section-network mt-3">
+    <div class="card-header"><i class="fa-solid fa-language"></i><span>{{ t("Интерфейс") }}</span></div>
+    <div class="card-body">
+        <form method="post" action="/profile/preferences" class="row g-3 align-items-end">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="col-lg-5 col-md-6">
+                <label class="form-label" for="language">{{ t("Язык интерфейса") }}</label>
+                <select class="form-select" id="language" name="language">
+                    <option value="auto" {% if current_user.language == 'auto' %}selected{% endif %}>{{ t("Авто (по браузеру)") }}</option>
+                    <option value="ru" {% if current_user.language == 'ru' %}selected{% endif %}>{{ t("Русский") }}</option>
+                    <option value="en" {% if current_user.language == 'en' %}selected{% endif %}>English</option>
+                </select>
+                <div class="form-help">{{ t("В режиме «Авто» язык выбирается по настройке браузера.") }}</div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label" for="theme">{{ t("Тема оформления") }}</label>
+                <select class="form-select" id="theme" name="theme">
+                    <option value="system" {% if current_user.theme == 'system' %}selected{% endif %}>{{ t("Системная") }}</option>
+                    <option value="light" {% if current_user.theme == 'light' %}selected{% endif %}>{{ t("Светлая") }}</option>
+                    <option value="dark" {% if current_user.theme == 'dark' %}selected{% endif %}>{{ t("Тёмная") }}</option>
+                </select>
+                <div class="form-help">{{ t("Системная тема следует настройке операционной системы.") }}</div>
+            </div>
+            <div class="col-lg-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fa-solid fa-floppy-disk me-1"></i>{{ t("Сохранить настройки") }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
