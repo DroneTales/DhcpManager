@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Конфигурация DHCP · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Конфигурация DHCP</h1>
+        <p class="page-subtitle">Исходный текст действующего файла. Изменения вносятся через формы и подтверждаются в предпросмотре.</p>
+    </div>
+    <div class="btn-toolbar-wrap">
+        <button type="button" class="btn btn-outline-secondary" id="copy-config"><i class="fa-regular fa-copy me-1"></i>Копировать</button>
+        {% if current_user.may_edit_config and dhcp_status and dhcp_status.healthy %}
+        <a class="btn btn-outline-secondary" href="/settings"><i class="fa-solid fa-sliders me-1"></i>К параметрам</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card info-card section-network">
+    <div class="card-header">
+        <i class="fa-solid fa-file-code"></i><span>{{ dhcp_status.config_path if dhcp_status else '/etc/dhcp/dhcpd.conf' }}</span>
+        <span class="section-count ms-auto">sha256: {{ snapshot.revision[:12] }}</span>
+    </div>
+    <pre class="raw-config" id="raw-config">{{ snapshot.source_text }}</pre>
+</div>
+<p class="form-help mt-2">
+    <i class="fa-solid fa-circle-info me-1"></i>
+    Файл читается заново при каждом открытии. Если его изменили вручную, здесь это сразу видно; незнакомые директивы сохраняются при редактировании.
+</p>
+
+<script>
+(function () {
+    var button = document.getElementById('copy-config');
+    var area = document.getElementById('raw-config');
+    if (!button || !area) return;
+    button.addEventListener('click', function () {
+        var text = area.textContent;
+        var done = function () {
+            var old = button.innerHTML;
+            button.innerHTML = '<i class="fa-solid fa-check me-1"></i>Скопировано';
+            setTimeout(function () { button.innerHTML = old; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () {});
+        }
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+# Example Nginx reverse proxy. Adjust server_name and certificate paths.
+# Put DHCP Manager behind HTTPS; do not expose Uvicorn/port 8440 directly.
+#
+# For a local-only name such as dhcp.homebridge.local you also need a matching
+# DNS record (or a hosts-file entry on client devices) and a certificate that
+# covers this name. A public name can be published through Cloudflare Tunnel
+# and Cloudflare Access instead of opening inbound ports.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name dhcp.homebridge.local;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name dhcp.homebridge.local;
+
+    ssl_certificate     /etc/ssl/dhcp-manager/fullchain.pem;
+    ssl_certificate_key /etc/ssl/dhcp-manager/privkey.pem;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    client_max_body_size 2m;
+
+    location /static/ {
+        proxy_pass http://127.0.0.1:8440;
+        proxy_set_header Host $host;
+        expires 30d;
+        access_log off;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8440;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+

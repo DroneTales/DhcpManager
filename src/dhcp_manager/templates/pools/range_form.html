@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import feedback %}
+{% block title %}Диапазон · {{ app_name }}{% endblock %}
+
+{% block content %}
+{% set can_edit = current_user.may_edit_config and dhcp_status and dhcp_status.healthy %}
+<div class="page-header">
+    <div>
+        <h1>Диапазон выдачи</h1>
+        <p class="page-subtitle">Сеть <span class="mono">{{ subnet.network }}/{{ subnet.netmask }}</span>. Адреса добавляются к основному диапазону сети.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit"><i class="fa-solid fa-arrow-left me-1"></i>К сети</a>
+</div>
+
+{{ feedback(issues, form_errors, native_result, error) }}
+
+<form method="post" action="/networks/{{ subnet_index }}/ranges/new">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="revision" value="{{ snapshot.revision }}">
+    <fieldset {% if not can_edit %}disabled{% endif %}>
+        <div class="card info-card section-pool mb-3">
+            <div class="card-header"><i class="fa-solid fa-arrows-left-right"></i><span>Новые диапазоны</span></div>
+            <div class="card-body">
+                <label class="form-label" for="ranges">Диапазоны *</label>
+                <textarea class="form-control form-control-mono" id="ranges" name="ranges" rows="5"
+                          required placeholder="192.168.1.200 192.168.1.250" spellcheck="false" autofocus>{{ values.ranges_text }}</textarea>
+                <div class="form-help mt-2">По одному диапазону в строке: начальный и конечный IPv4-адрес через пробел. Диапазоны не должны пересекаться с уже существующими и выходить за пределы сети.</div>
+            </div>
+        </div>
+    </fieldset>
+    {% if can_edit %}
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass-chart me-1"></i>Проверить изменения</button>
+        <a class="btn btn-outline-secondary" href="/networks/{{ subnet_index }}/edit">Отмена</a>
+    </div>
+    {% endif %}
+</form>
+{% endblock %}
+

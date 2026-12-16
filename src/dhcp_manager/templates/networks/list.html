@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "_macros.html" import feedback %}
+{% block title %}Сети и пулы · {{ app_name }}{% endblock %}
+
+{% block content %}
+{% set can_edit = current_user.may_edit_config and dhcp_status and dhcp_status.healthy %}
+<div class="page-header">
+    <div>
+        <h1>Сети и пулы</h1>
+        <p class="page-subtitle">Подсети, динамические диапазоны и параметры пулов.</p>
+    </div>
+    <div class="btn-toolbar-wrap">
+        {% if not current_user.may_edit_config %}
+        <span class="badge badge-soft"><i class="fa-solid fa-eye me-1"></i>Только чтение</span>
+        {% endif %}
+        {% if can_edit %}
+        <a class="btn btn-primary" href="/networks/new"><i class="fa-solid fa-plus me-1"></i>Добавить сеть</a>
+        {% endif %}
+    </div>
+</div>
+
+{{ feedback(issues, form_errors, native_result, error) }}
+
+{% if not config.subnets %}
+<div class="card info-card section-basic">
+    <div class="card-body empty-state">
+        <i class="fa-solid fa-network-wired d-block"></i>
+        <p class="mb-3">В конфигурации пока нет ни одной подсети.</p>
+        {% if can_edit %}<a class="btn btn-primary btn-sm" href="/networks/new">Добавить первую сеть</a>{% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% for subnet in config.subnets %}
+{% set ni = loop.index0 %}
+<div class="card subnet-block mb-3">
+    <div class="subnet-head">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <i class="fa-solid fa-network-wired text-primary"></i>
+                <span class="subnet-title">{{ subnet.network }}</span>
+                <span class="badge badge-soft mono">{{ subnet.netmask }}</span>
+            </div>
+            <div class="option-chips mt-2">
+                {% if subnet.options.routers %}
+                <span class="option-chip"><i class="fa-solid fa-door-open"></i>Шлюз {{ subnet.options.routers|join(', ') }}</span>
+                {% else %}<span class="option-chip text-secondary">Шлюз наследуется</span>{% endif %}
+                {% if subnet.options.dns_servers %}
+                <span class="option-chip"><i class="fa-solid fa-globe"></i>DNS {{ subnet.options.dns_servers|join(', ') }}</span>
+                {% else %}<span class="option-chip text-secondary">DNS наследуется</span>{% endif %}
+                {% if subnet.options.domain_name %}
+                <span class="option-chip"><i class="fa-solid fa-tag"></i>{{ subnet.options.domain_name }}</span>
+                {% endif %}
+                {% if subnet.options.default_lease_time %}
+                <span class="option-chip"><i class="fa-regular fa-clock"></i>аренда {{ subnet.options.default_lease_time }} с</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="btn-toolbar-wrap">
+            {% if current_user.may_view_config %}
+            <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/edit" title="Изменить сеть">
+                <i class="fa-solid fa-pen"></i> Изменить
+            </a>
+            {% endif %}
+            {% if can_edit %}
+            <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/ranges/new">
+                <i class="fa-solid fa-plus"></i> Диапазон
+            </a>
+            <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/pools/new">
+                <i class="fa-solid fa-plus"></i> Пул
+            </a>
+            <form method="post" action="/networks/{{ ni }}/delete" class="inline-form"
+                  onsubmit="return confirm('Удалить сеть? Закрепления, которые останутся вне сетей, должны быть удалены или перенесены заранее.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="revision" value="{{ snapshot.revision }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit" title="Удалить сеть"><i class="fa-solid fa-trash"></i></button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body">
+        {% if subnet.pools %}
+        {% for pool in subnet.pools %}
+        {% set pi = loop.index0 %}
+        <div class="pool-row">
+            <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+                <div>
+                    <div class="fw-semibold">
+                        {% if pool.implicit %}
+                        <i class="fa-solid fa-arrows-left-right me-1 text-warning"></i>Основной диапазон
+                        {% else %}
+                        <i class="fa-solid fa-layer-group me-1 text-warning"></i>Пул {{ loop.index }}
+                        {% endif %}
+                    </div>
+                    {% if pool.ranges %}
+                    <div class="option-chips mt-2">
+                        {% for r in pool.ranges %}
+                        <span class="option-chip mono">{{ r.start }} <span class="text-secondary">—</span> {{ r.end }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-secondary small mt-1">Диапазоны не заданы.</div>
+                    {% endif %}
+                    {% if not pool.implicit %}
+                    <div class="option-chips mt-2">
+                        {% if pool.options.routers %}<span class="option-chip"><i class="fa-solid fa-door-open"></i>{{ pool.options.routers|join(', ') }}</span>{% endif %}
+                        {% if pool.options.dns_servers %}<span class="option-chip"><i class="fa-solid fa-globe"></i>{{ pool.options.dns_servers|join(', ') }}</span>{% endif %}
+                        {% if pool.options.default_lease_time %}<span class="option-chip"><i class="fa-regular fa-clock"></i>{{ pool.options.default_lease_time }} с</span>{% endif %}
+                        {% if not pool.options.routers and not pool.options.dns_servers and not pool.options.default_lease_time %}<span class="option-chip text-secondary">Параметры наследуются от сети</span>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% if can_edit %}
+                <div class="d-flex gap-1">
+                    <a class="btn btn-sm btn-outline-secondary" href="/networks/{{ ni }}/pools/{{ pi }}/edit" title="Изменить диапазоны{% if not pool.implicit %} и параметры{% endif %}">
+                        <i class="fa-solid fa-pen"></i>
+                    </a>
+                    <form method="post" action="/networks/{{ ni }}/pools/{{ pi }}/delete" class="inline-form"
+                          onsubmit="return confirm('Удалить этот диапазон/пул? Закреплённые адреса не удаляются.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="revision" value="{{ snapshot.revision }}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Удалить"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-secondary small">Динамических диапазонов нет. В этой сети можно выдавать только закреплённые адреса.</div>
+        {% endif %}
+        {% if subnet.extras %}
+        <details class="advanced mt-3">
+            <summary>Сохранённые директивы этого блока ({{ subnet.extras|length }})</summary>
+            <pre class="small mt-2 mb-0 p-2 rounded border" style="white-space: pre-wrap;">{{ subnet.extras|join('\n') }}</pre>
+        </details>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_macros.html" import feedback, scope_fields %}
+{% block title %}Параметры DHCP · {{ app_name }}{% endblock %}
+
+{% block content %}
+{% set can_edit = current_user.may_edit_config and dhcp_status and dhcp_status.healthy %}
+<div class="page-header">
+    <div>
+        <h1>Параметры DHCP</h1>
+        <p class="page-subtitle">Глобальные опции и времена аренды. Они действуют на сети и устройства, где не переопределены.</p>
+    </div>
+    <div class="btn-toolbar-wrap">
+        {% if current_user.may_edit_config and not (dhcp_status and dhcp_status.healthy) %}
+        <span class="badge text-bg-danger">Изменения заблокированы: DHCP недоступен</span>
+        {% elif not current_user.may_edit_config %}
+        <span class="badge badge-soft"><i class="fa-solid fa-eye me-1"></i>Только чтение</span>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="/config"><i class="fa-solid fa-file-code me-1"></i>Исходный конфиг</a>
+    </div>
+</div>
+
+{{ feedback(issues, form_errors, native_result, error) }}
+
+<form method="post" action="/settings">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="revision" value="{{ snapshot.revision }}">
+    <fieldset {% if not can_edit %}disabled{% endif %}>
+        <div class="card info-card section-global mb-3">
+            <div class="card-header"><i class="fa-solid fa-power-off"></i><span>Поведение сервера</span></div>
+            <div class="card-body">
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="authoritative" name="authoritative"
+                           {% if config.authoritative %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold" for="authoritative">Authoritative</label>
+                    <div class="form-help">Сервер является авторитетным для обслуживаемых сетей и отвечает DHCPNAK на неверные запросы.</div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="next_server">Сервер загрузки <span class="muted-label">next-server</span></label>
+                        <input class="form-control form-control-mono" id="next_server" name="next_server"
+                               value="{{ config.next_server }}" placeholder="192.168.1.10" autocomplete="off">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="boot_file">Загрузочный файл <span class="muted-label">filename</span></label>
+                        <input class="form-control form-control-mono" id="boot_file" name="boot_file"
+                               value="{{ config.boot_file }}" placeholder="pxelinux.0" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card info-card section-network mb-3">
+            <div class="card-header"><i class="fa-solid fa-globe"></i><span>Опции и аренда по умолчанию</span></div>
+            <div class="card-body">
+                {{ scope_fields(config.server_options) }}
+            </div>
+        </div>
+
+        {% if config.extras %}
+        <div class="card info-card section-basic mb-3">
+            <div class="card-header"><i class="fa-solid fa-lock"></i><span>Прочие директивы конфигурации</span></div>
+            <div class="card-body">
+                <p class="form-help">Эти конструкции сохранены из исходного файла без изменений и в этой версии не редактируются через форму.</p>
+                <pre class="small mb-0 p-3 rounded border" style="white-space: pre-wrap;">{{ config.extras|join('\n') }}</pre>
+            </div>
+        </div>
+        {% endif %}
+    </fieldset>
+
+    {% if can_edit %}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-magnifying-glass-chart me-1"></i>Проверить изменения
+        </button>
+        <a class="btn btn-outline-secondary" href="/records">Отмена</a>
+        <span class="form-help align-self-center">Сначала будет показан предпросмотр. Конфиг изменится только после подтверждения.</span>
+    </div>
+    {% endif %}
+</form>
+{% endblock %}
+

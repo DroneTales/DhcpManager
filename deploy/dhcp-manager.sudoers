@@ -1,0 +1,5 @@
+# Installed by deploy/install.sh as /etc/sudoers.d/dhcp-manager.
+# Only the fixed helper executable is allowed, with no arguments and no shell.
+Defaults:dhcp-manager !requiretty
+dhcp-manager ALL=(root) NOPASSWD: /opt/dhcp-manager/.venv/bin/dhcp-manager-isc-ctl
+

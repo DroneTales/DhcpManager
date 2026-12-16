@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Профиль · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Профиль</h1>
+        <p class="page-subtitle">Учётная запись DHCP Manager.</p>
+    </div>
+    {% if current_user.may_change_password %}
+    <a href="/change-password" class="btn btn-outline-primary">
+        <i class="fa-solid fa-key me-1"></i>Сменить пароль
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card info-card section-users">
+            <div class="card-header"><i class="fa-solid fa-id-card"></i><span>Учётная запись</span></div>
+            <div class="card-body">
+                <div class="stat-line"><span class="label">Имя пользователя</span><strong>{{ current_user.username }}</strong></div>
+                <div class="stat-line"><span class="label">Роль</span><strong>{{ current_user.display_role }}</strong></div>
+                <div class="stat-line"><span class="label">Смена собственного пароля</span>
+                    <span>{% if current_user.may_change_password %}<i class="fa-solid fa-check text-success me-1"></i>разрешена{% else %}запрещена{% endif %}</span>
+                </div>
+                <div class="stat-line"><span class="label">Состояние</span>
+                    <span>{% if current_user.is_active %}<span class="badge text-bg-success">Активна</span>{% else %}<span class="badge text-bg-secondary">Отключена</span>{% endif %}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card info-card section-global">
+            <div class="card-header"><i class="fa-solid fa-shield-halved"></i><span>Права</span></div>
+            <div class="card-body">
+                {% if current_user.is_admin %}
+                <p class="mb-2">Администратор имеет полный доступ, включая управление пользователями. Индивидуальные права для этой роли не применяются.</p>
+                {% else %}
+                <ul class="list-unstyled-tight">
+                    <li><i class="fa-solid {{ 'fa-check text-success' if current_user.can_view_config else 'fa-xmark text-secondary' }} me-2"></i>Чтение конфигурации</li>
+                    <li><i class="fa-solid {{ 'fa-check text-success' if current_user.can_edit_config else 'fa-xmark text-secondary' }} me-2"></i>Изменение конфигурации</li>
+                    <li><i class="fa-solid {{ 'fa-check text-success' if current_user.can_change_own_password else 'fa-xmark text-secondary' }} me-2"></i>Смена собственного пароля</li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

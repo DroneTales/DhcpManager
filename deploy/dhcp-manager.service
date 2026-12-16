@@ -1,0 +1,21 @@
+[Unit]
+Description=DHCP Manager web interface
+Documentation=https://github.com/DroneTales/DhcpManager
+After=network-online.target isc-dhcp-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dhcp-manager
+Group=dhcp-manager
+WorkingDirectory=/opt/dhcp-manager
+EnvironmentFile=/etc/dhcp-manager/dhcp-manager.env
+ExecStart=/opt/dhcp-manager/.venv/bin/dhcp-manager
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+

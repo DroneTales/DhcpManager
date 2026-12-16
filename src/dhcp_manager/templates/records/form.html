@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import feedback, scope_fields %}
+{% block title %}{% if is_edit %}Изменение закрепления{% else %}Новое закрепление{% endif %} · {{ app_name }}{% endblock %}
+
+{% block content %}
+{% set can_edit = current_user.may_edit_config and dhcp_status and dhcp_status.healthy %}
+<div class="page-header">
+    <div>
+        <h1>{% if is_edit %}Изменить закрепление{% else %}Новое закрепление{% endif %}</h1>
+        <p class="page-subtitle">Запись <span class="footnote-code">host</span>: постоянный IPv4-адрес для MAC-адреса устройства.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="/records"><i class="fa-solid fa-arrow-left me-1"></i>К списку</a>
+</div>
+
+{{ feedback(issues, form_errors, native_result, error) }}
+
+{% if not is_edit %}
+<div class="alert alert-light border small">
+    <i class="fa-solid fa-circle-info me-1"></i>
+    Адрес закрепления должен находиться внутри одной из настроенных сетей и вне динамических диапазонов.
+    Если не заполнять опции, устройство унаследует их от сети и глобальных параметров.
+</div>
+{% endif %}
+
+<form method="post" action="{{ form_action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="revision" value="{{ snapshot.revision }}">
+    <fieldset {% if not can_edit %}disabled{% endif %}>
+        <div class="card info-card section-reservation mb-3">
+            <div class="card-header"><i class="fa-solid fa-address-card"></i><span>Устройство и адрес</span></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="name">Имя закрепления *</label>
+                        <input class="form-control" id="name" name="name" value="{{ values.name }}"
+                               required maxlength="100" placeholder="laptop" autocomplete="off" autofocus>
+                        <div class="form-help">Латинские буквы, цифры, точка, дефис и подчёркивание.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="mac">MAC-адрес *</label>
+                        <input class="form-control form-control-mono" id="mac" name="mac" value="{{ values.mac }}"
+                               required placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="ip">Закреплённый IPv4-адрес *</label>
+                        <input class="form-control form-control-mono" id="ip" name="ip" value="{{ values.ip }}"
+                               required placeholder="192.168.1.20" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card info-card section-global mb-3">
+            <div class="card-header"><i class="fa-solid fa-sliders"></i><span>Индивидуальные параметры</span></div>
+            <div class="card-body">
+                {{ scope_fields(values.options) }}
+                <div class="form-help mt-2">
+                    Пустые поля наследуются: сначала от сети, затем от глобальных параметров.
+                    В текущем конфиге у большинства закреплений эти опции заданы явно — они останутся явными.
+                </div>
+            </div>
+        </div>
+    </fieldset>
+
+    {% if can_edit %}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass-chart me-1"></i>Проверить изменения</button>
+        <a class="btn btn-outline-secondary" href="/records">Отмена</a>
+        <span class="form-help align-self-center">Конфиг изменится только после предпросмотра и подтверждения.</span>
+    </div>
+    {% endif %}
+</form>
+
+{% if is_edit and reservation and can_edit %}
+<div class="card info-card section-danger mb-4">
+    <div class="card-header"><i class="fa-solid fa-triangle-exclamation"></i><span>Удаление закрепления</span></div>
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="small text-secondary">Устройство перестанет получать закреплённый адрес при следующем обращении к DHCP.</div>
+        <form method="post" action="/records/{{ record_index }}/delete" class="inline-form"
+              onsubmit="return confirm('Удалить это закрепление?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="revision" value="{{ snapshot.revision }}">
+            <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1"></i>Удалить</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

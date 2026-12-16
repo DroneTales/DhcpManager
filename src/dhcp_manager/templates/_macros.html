@@ -1,0 +1,102 @@
+{% macro feedback(issues=None, form_errors=None, native_result=None, error=None) %}
+{% if error %}
+<div class="alert alert-danger" role="alert">
+    <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-exclamation me-1"></i>Изменение не сформировано</div>
+    {{ error }}
+</div>
+{% endif %}
+{% if form_errors %}
+<div class="alert alert-danger" role="alert">
+    <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-exclamation me-1"></i>Проверьте введённые данные</div>
+    <ul class="mb-0 ps-3">
+        {% for message in form_errors %}<li>{{ message }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% if issues %}
+<div class="alert alert-danger" role="alert">
+    <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-exclamation me-1"></i>Конфигурация не прошла проверку</div>
+    <ul class="mb-0 ps-3">
+        {% for issue in issues %}
+        <li>{{ issue.message }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% if native_result and not native_result.ok %}
+<div class="alert alert-danger" role="alert">
+    <div class="fw-semibold mb-1"><i class="fa-solid fa-terminal me-1"></i>{{ native_result.message }}</div>
+    {% if native_result.output %}<pre class="small mb-0 mt-2" style="white-space: pre-wrap;">{{ native_result.output }}</pre>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro scope_fields(opts) %}
+<div class="scope-grid">
+    <div>
+        <label class="form-label" for="domain_name">Домен <span class="muted-label">option domain-name</span></label>
+        <input class="form-control" id="domain_name" name="domain_name" value="{{ opts.domain_name }}"
+               placeholder="например, example.lan" autocomplete="off">
+    </div>
+    <div>
+        <label class="form-label" for="domain_search">Домены поиска <span class="muted-label">domain-search</span></label>
+        <input class="form-control" id="domain_search" name="domain_search"
+               value="{{ opts.domain_search|join(', ') }}" placeholder="example.lan, home.lan" autocomplete="off">
+        <div class="form-help">Через запятую. Пустое поле — не задавать.</div>
+    </div>
+    <div>
+        <label class="form-label" for="routers">Шлюз <span class="muted-label">option routers</span></label>
+        <input class="form-control form-control-mono" id="routers" name="routers"
+               value="{{ opts.routers|join(', ') }}" placeholder="192.168.1.1" autocomplete="off">
+        <div class="form-help">Один или несколько IPv4-адресов через запятую.</div>
+    </div>
+    <div>
+        <label class="form-label" for="dns_servers">DNS-серверы <span class="muted-label">domain-name-servers</span></label>
+        <input class="form-control form-control-mono" id="dns_servers" name="dns_servers"
+               value="{{ opts.dns_servers|join(', ') }}" placeholder="192.168.1.1, 1.1.1.1" autocomplete="off">
+    </div>
+    <div>
+        <label class="form-label" for="subnet_mask">Маска подсети <span class="muted-label">option subnet-mask</span></label>
+        <input class="form-control form-control-mono" id="subnet_mask" name="subnet_mask"
+               value="{{ opts.subnet_mask }}" placeholder="255.255.255.0" autocomplete="off">
+    </div>
+    <div>
+        <label class="form-label" for="broadcast_address">Broadcast <span class="muted-label">option broadcast-address</span></label>
+        <input class="form-control form-control-mono" id="broadcast_address" name="broadcast_address"
+               value="{{ opts.broadcast_address }}" placeholder="192.168.1.255" autocomplete="off">
+    </div>
+    <div>
+        <label class="form-label" for="ntp_servers">NTP-серверы <span class="muted-label">option ntp-servers</span></label>
+        <input class="form-control form-control-mono" id="ntp_servers" name="ntp_servers"
+               value="{{ opts.ntp_servers|join(', ') }}" placeholder="192.168.1.1" autocomplete="off">
+    </div>
+    <div class="row g-2">
+        <div class="col-6">
+            <label class="form-label" for="default_lease_time">Аренда по умолчанию</label>
+            <div class="input-group">
+                <input class="form-control" type="number" min="1" id="default_lease_time"
+                       name="default_lease_time" value="{{ opts.default_lease_time if opts.default_lease_time is not none else '' }}"
+                       placeholder="600">
+                <span class="input-group-text">сек</span>
+            </div>
+        </div>
+        <div class="col-6">
+            <label class="form-label" for="max_lease_time">Максимум</label>
+            <div class="input-group">
+                <input class="form-control" type="number" min="1" id="max_lease_time"
+                       name="max_lease_time" value="{{ opts.max_lease_time if opts.max_lease_time is not none else '' }}"
+                       placeholder="7200">
+                <span class="input-group-text">сек</span>
+            </div>
+        </div>
+        <div class="col-12 form-help">Пустое значение означает «не задано на этом уровне» — параметр наследуется.</div>
+    </div>
+    {% if opts.extras %}
+    <div class="span-2">
+        <div class="form-help mb-1">Неподдерживаемые вручную параметры этого раздела сохраняются без изменений:</div>
+        <pre class="small mb-0 p-2 rounded border" style="white-space: pre-wrap;">{{ opts.extras|join('\n') }}</pre>
+    </div>
+    {% endif %}
+</div>
+{% endmacro %}
+
