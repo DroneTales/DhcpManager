@@ -50,12 +50,21 @@
         <div class="input-group">
             <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
             <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="{{ t("Имя, MAC или IP-адрес") }}" aria-label="{{ t("Поиск закреплений") }}">
-            {% if query %}<a class="btn btn-outline-secondary" href="/records" title="{{ t("Очистить поиск") }}"><i class="fa-solid fa-xmark"></i></a>{% endif %}
+            <input type="hidden" name="sort" value="ip">
+            <input type="hidden" name="dir" value="{{ sort_direction }}">
+            {% if query %}<a class="btn btn-outline-secondary" href="{{ clear_search_url }}" title="{{ t("Очистить поиск") }}"><i class="fa-solid fa-xmark"></i></a>{% endif %}
             <button class="btn btn-outline-secondary" type="submit">{{ t("Найти") }}</button>
         </div>
     </form>
-    <div class="text-secondary small">
-        {{ t("Показано {p0} из {p1}", p0=(rows|length), p1=(config.reservations|length)) }}
+    <div class="d-flex align-items-center gap-2">
+        <span class="text-secondary small">
+            {{ t("Показано {p0} из {p1}", p0=(rows|length), p1=(config.reservations|length)) }}
+        </span>
+        <a class="btn btn-sm btn-outline-secondary d-md-none" href="{{ sort_url }}"
+           title="{{ t(sort_title_key) }}" aria-label="{{ t(sort_title_key) }}">
+            IP
+            <i class="fa-solid {{ 'fa-arrow-up-long' if sort_direction == 'asc' else 'fa-arrow-down-long' }} ms-1" aria-hidden="true"></i>
+        </a>
     </div>
 </div>
 
@@ -71,7 +80,7 @@
 {% elif not rows %}
 <div class="alert alert-info">
     <i class="fa-solid fa-circle-info me-1"></i>{{ t("По запросу «{p0}» ничего не найдено.", p0=(query)) }}
-    <a class="alert-link" href="/records">{{ t("Сбросить поиск") }}</a>
+    <a class="alert-link" href="{{ clear_search_url }}">{{ t("Сбросить поиск") }}</a>
 </div>
 {% else %}
 
@@ -87,7 +96,13 @@
                 <tr>
                     <th><i class="fa-solid fa-tag"></i>{{ t("Имя") }}</th>
                     <th><i class="fa-solid fa-microchip"></i>MAC</th>
-                    <th><i class="fa-solid fa-location-dot"></i>{{ t("IP-адрес") }}</th>
+                    <th aria-sort="{{ 'ascending' if sort_direction == 'asc' else 'descending' }}">
+                        <a href="{{ sort_url }}" class="link-body-emphasis text-decoration-none"
+                           title="{{ t(sort_title_key) }}">
+                            <i class="fa-solid fa-location-dot"></i>{{ t("IP-адрес") }}
+                            <i class="fa-solid {{ 'fa-arrow-up-long' if sort_direction == 'asc' else 'fa-arrow-down-long' }} ms-1" aria-hidden="true"></i>
+                        </a>
+                    </th>
                     <th><i class="fa-solid fa-door-open"></i>{{ t("Шлюз") }}</th>
                     <th><i class="fa-solid fa-globe"></i>DNS</th>
                     <th><i class="fa-regular fa-clock"></i>{{ t("Аренда") }}</th>

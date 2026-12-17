@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import ipaddress
+from urllib.parse import urlencode
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
@@ -42,7 +45,23 @@ def _values_from_reservation(reservation: Reservation) -> dict:
     )
 
 
-def _build_rows(config, query: str = "") -> list[dict]:
+def _sort_rows_by_ip(rows: list[dict], direction: str = "asc") -> list[dict]:
+    """Sort valid IPv4 reservations numerically; invalid values stay at the end."""
+    valid: list[tuple[int, dict]] = []
+    invalid: list[dict] = []
+    for row in rows:
+        try:
+            value = int(ipaddress.IPv4Address(row["reservation"].ip))
+        except (ipaddress.AddressValueError, ValueError):
+            invalid.append(row)
+        else:
+            valid.append((value, row))
+    valid.sort(key=lambda item: item[0], reverse=direction == "desc")
+    invalid.sort(key=lambda row: row["reservation"].ip)
+    return [row for _, row in valid] + invalid
+
+
+def _build_rows(config, query: str = "", direction: str = "asc") -> list[dict]:
     query_folded = (query or "").strip().casefold()
     rows: list[dict] = []
     for index, reservation in enumerate(config.reservations):
@@ -58,17 +77,35 @@ def _build_rows(config, query: str = "") -> list[dict]:
                 "subnet_index": subnet_for_ip(config, reservation.ip),
             }
         )
-    return rows
+    return _sort_rows_by_ip(rows, direction)
 
 
-def _list_context(config, query: str) -> dict:
-    return {"rows": _build_rows(config, query), "query": query}
+def _list_context(config, query: str, direction: str = "asc") -> dict:
+    direction = "desc" if direction == "desc" else "asc"
+    next_direction = "asc" if direction == "desc" else "desc"
+    sort_params: dict[str, str] = {"sort": "ip", "dir": next_direction}
+    if query:
+        sort_params["q"] = query
+    clear_params: dict[str, str] = {"sort": "ip", "dir": direction}
+    return {
+        "rows": _build_rows(config, query, direction),
+        "query": query,
+        "sort_direction": direction,
+        "sort_url": f"/records?{urlencode(sort_params)}",
+        "clear_search_url": f"/records?{urlencode(clear_params)}" if query else "/records",
+        "sort_title_key": (
+            "Сортировать по убыванию IP-адреса"
+            if direction == "asc"
+            else "Сортировать по возрастанию IP-адреса"
+        ),
+    }
 
 
 @router.get("", response_class=HTMLResponse)
 def record_list(request: Request, user: User = Depends(require_view_config)):
     snapshot = request.app.state.backend.load_config()
     query = request.query_params.get("q", "")
+    direction = "desc" if request.query_params.get("dir", "").lower() == "desc" else "asc"
     return render(
         request,
         "records/list.html",
@@ -79,7 +116,7 @@ def record_list(request: Request, user: User = Depends(require_view_config)):
         form_errors=[],
         native_result=None,
         error=None,
-        **_list_context(snapshot.config, query),
+        **_list_context(snapshot.config, query, direction),
     )
 
 
