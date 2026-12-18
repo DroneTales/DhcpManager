@@ -42,8 +42,8 @@ def build_diff(old_text: str, new_text: str) -> list[DiffLine]:
     for raw in difflib.unified_diff(
         old_text.splitlines(),
         new_text.splitlines(),
-        fromfile="текущий конфиг",
-        tofile="новый конфиг",
+        fromfile="current config",
+        tofile="new config",
         lineterm="",
         n=2,
     ):
@@ -138,4 +138,3 @@ class PendingStore:
                 created = 0
             if now - created > self.ttl_seconds:
                 path.unlink(missing_ok=True)
-

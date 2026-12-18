@@ -22,15 +22,15 @@ def create_backend(backend_id: str, options: Mapping[str, object] | None = None)
     eps = backend_entry_points()
     ep = eps.get(backend_id)
     if ep is None:
-        available = ", ".join(sorted(eps)) or "нет"
+        available = ", ".join(sorted(eps)) or "none"
         raise BackendError(
-            f"Backend-модуль '{backend_id}' не установлен. Доступные модули: {available}."
+            f"Backend module '{backend_id}' is not installed. "
+            f"Available modules: {available}."
         )
     cls = ep.load()
     backend = cls(options) if options else cls()
     if not isinstance(backend, DhcpBackend):
         raise BackendError(
-            f"Backend-модуль '{backend_id}' не реализует контракт DhcpBackend."
+            f"Backend module '{backend_id}' does not implement the DhcpBackend contract."
         )
     return backend
-

@@ -51,13 +51,13 @@ def create_app(
         temporary_password = ensure_default_admin(session_factory, settings)
         if temporary_password:
             logger.warning(
-                "Первый запуск: создан администратор Admin. "
-                "Временный пароль находится в %s",
+                "First run: created administrator Admin. "
+                "The temporary password is in %s",
                 settings.initial_password_file,
             )
         await_ = status_cache.get(force=True)
         if await_ and await_.error:
-            logger.warning("Проверка DHCP backend: %s", await_.error)
+            logger.warning("DHCP backend check: %s", await_.error)
         elif await_ and await_.probe is not None:
             logger.info("DHCP backend: %s", await_.probe.detail)
         yield

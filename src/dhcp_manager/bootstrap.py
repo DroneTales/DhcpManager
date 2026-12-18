@@ -43,9 +43,9 @@ def ensure_default_admin(
     try:
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         settings.initial_password_file.write_text(
-            "DHCP Manager: временный пароль пользователя Admin\n"
-            f"Логин: Admin\nПароль: {password}\n"
-            "При первом входе система потребует сменить пароль.\n",
+            "DHCP Manager: temporary password for user Admin\n"
+            f"Username: Admin\nPassword: {password}\n"
+            "You will be required to change this password at first sign-in.\n",
             encoding="utf-8",
         )
         os.chmod(settings.initial_password_file, 0o600)
@@ -64,4 +64,3 @@ def remove_initial_password_file(settings: AppSettings) -> None:
         settings.initial_password_file.unlink(missing_ok=True)
     except OSError:
         pass
-
