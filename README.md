@@ -175,12 +175,13 @@ transmitted over HTTPS.
 
 Development and tests run on the Raspberry Pi in `/opt/dhcp-manager`, using the
 virtual environment of the deployed instance. The checkout contains no local
-virtual environment.
+virtual environment. The deployed tree is owned by root, so the test commands
+use `sudo`.
 
 ```bash
 cd /opt/dhcp-manager
-.venv/bin/python -m pytest
-.venv/bin/ruff check src plugins tests
+sudo env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cacheprovider
+sudo .venv/bin/ruff check --no-cache src plugins tests
 ```
 
 The test suite lives beside the deployed application. It uses the test backend
