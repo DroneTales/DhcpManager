@@ -24,7 +24,7 @@ user accounts, their preferences, and sessions.
   filename;
 - multiple subnets, masks, routers, DNS, domains, NTP, broadcast, and per-subnet
   lease times;
-- dynamic ranges and named pools, with per-pool options;
+- dynamic ranges and pools, with per-pool options;
 - `host` reservations: name, MAC, IPv4, and per-host options;
 - numeric IPv4 sorting of the reservation list in ascending or descending
   order;
