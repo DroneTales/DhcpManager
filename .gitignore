@@ -10,3 +10,7 @@ build/
 data/
 instance/
 .env
+
+# Development files kept on the Raspberry Pi (not published)
+tests/
+requirements-dev.txt

@@ -171,18 +171,21 @@ See the Nginx configuration example at
 When publishing, do not disable `DHCPM_COOKIE_SECURE`: cookies must only be
 transmitted over HTTPS.
 
-## Development
+## Development and testing
+
+Development and tests run on the Raspberry Pi in `/opt/dhcp-manager`, using the
+virtual environment of the deployed instance. The checkout contains no local
+virtual environment.
 
 ```bash
-python3.12 -m venv .venv
-.venv/bin/pip install -e '.[dev]' -e ./plugins/isc_dhcp
-.venv/bin/pytest
+cd /opt/dhcp-manager
+.venv/bin/python -m pytest
 .venv/bin/ruff check src plugins tests
 ```
 
-For a local run without a real `dhcpd`, use the test backend in
-`tests/helpers.py`; the application accepts a backend object through
-`create_app(settings, backend=...)`.
+The test suite lives beside the deployed application. It uses the test backend
+in `tests/helpers.py` for a run without a real `dhcpd`; the application accepts
+a backend object through `create_app(settings, backend=...)`.
 
 Environment variables:
 
