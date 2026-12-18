@@ -9,6 +9,8 @@ specific server is provided by a separate backend module.
 keep its own database of devices, networks, or pools. SQLite is used only for
 user accounts, their preferences, and sessions.
 
+<img width="1280" height="640" alt="DHCP Manager" src=".github/social-preview.png" />
+
 ## Features
 
 - sign-in with a username and password (bcrypt, signed HttpOnly sessions);
