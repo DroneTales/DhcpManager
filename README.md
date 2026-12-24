@@ -30,6 +30,9 @@ user accounts, their preferences, and sessions.
 - `host` reservations: name, MAC, IPv4, and per-host options;
 - numeric IPv4 sorting of the reservation list in ascending or descending
   order;
+- desktop-only bulk gateway change for reservations: set gateway and DNS to
+  one new address, preview the combined diff, and apply through the normal
+  safety flow;
 - semantic validation before generating changes: duplicate addresses and MACs,
   overlapping networks and ranges, out-of-network ranges, reservations inside a
   dynamic pool, and other errors;

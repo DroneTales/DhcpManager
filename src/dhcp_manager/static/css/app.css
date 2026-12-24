@@ -226,6 +226,17 @@ code,
     align-items: center;
 }
 
+.bulk-gateway-form { display: none; }
+.bulk-gateway-active .bulk-gateway-form { display: block; }
+.bulk-gateway-active .bulk-gateway-open { display: none; }
+.bulk-gateway-toggle { display: none; }
+@media (min-width: 768px) {
+    .bulk-gateway-toggle { display: inline-flex; flex-shrink: 0; }
+}
+.bulk-gateway-active .bulk-gateway-toggle { display: none; }
+.bulk-gateway-col { display: none; }
+.bulk-gateway-active .bulk-gateway-col { display: table-cell; }
+
 .table > :not(caption) > * > * {
     vertical-align: middle;
 }

@@ -6,12 +6,13 @@ import ipaddress
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 from dhcp_manager.backends.models import Reservation, ScopeOptions
 
 from ..csrf import verify_csrf
 from ..deps import require_edit_config, require_view_config
+from ..flash import add_flash
 from ..i18n import language_for_request, tr
 from ..models import User
 from ..services.config_view import effective_for_reservation, subnet_for_ip
@@ -117,6 +118,88 @@ def record_list(request: Request, user: User = Depends(require_view_config)):
         native_result=None,
         error=None,
         **_list_context(snapshot.config, query, direction),
+    )
+
+
+def _selected_indices(form) -> list[int] | None:
+    indices: list[int] = []
+    try:
+        raw_values = form.getlist("index")
+    except AttributeError:
+        return None
+    for raw in raw_values:
+        try:
+            index = int(raw)
+        except (TypeError, ValueError):
+            return None
+        if index not in indices:
+            indices.append(index)
+    return indices
+
+
+@router.post("/set-gateway")
+async def record_set_gateway(
+    request: Request,
+    user: User = Depends(require_edit_config),
+):
+    """Stage a gateway and DNS replacement for the selected reservations."""
+    redirect_to = "/records"
+    denied = deny_if_not_writable(request, redirect_to)
+    if denied is not None:
+        return denied
+    form = await verify_csrf(request)
+    snapshot = request.app.state.backend.load_config()
+    if form.get("revision") != snapshot.revision:
+        return revision_conflict(request, redirect_to)
+
+    indices = _selected_indices(form)
+    if indices is None:
+        add_flash(
+            request,
+            tr(request, "Выбранные закрепления не найдены. Обновите страницу."),
+            "warning",
+        )
+        return RedirectResponse(redirect_to, status_code=303)
+    if not indices:
+        add_flash(request, tr(request, "Выберите хотя бы одно закрепление."), "warning")
+        return RedirectResponse(redirect_to, status_code=303)
+    if any(index < 0 or index >= len(snapshot.config.reservations) for index in indices):
+        add_flash(
+            request,
+            tr(request, "Выбранные закрепления не найдены. Обновите страницу."),
+            "warning",
+        )
+        return RedirectResponse(redirect_to, status_code=303)
+
+    gateway = str(form.get("gateway") or "").strip()
+    config = snapshot.config
+    if gateway:
+        for index in indices:
+            reservation = config.reservations[index]
+            reservation.options.routers = [gateway]
+            reservation.options.dns_servers = [gateway]
+
+    context = _list_context(config, "")
+    context.update(
+        bulk_open=True,
+        bulk_gateway=gateway,
+        bulk_selected_indices=indices,
+    )
+    return stage_response(
+        request,
+        user,
+        snapshot,
+        config,
+        description=tr(
+            request,
+            "Массовое изменение шлюза и DNS на {gateway} ({count})",
+            gateway=gateway,
+            count=len(indices),
+        ),
+        redirect_to=redirect_to,
+        template_name="records/list.html",
+        form_errors=[] if gateway else [tr(request, "Укажите новый шлюз.")],
+        **context,
     )
 
 

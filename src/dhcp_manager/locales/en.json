@@ -401,5 +401,17 @@
   "Сессия формы устарела. Обновите страницу и повторите действие.": "The form session has expired. Refresh the page and try again.",
   "нет вывода": "no output",
   "Сортировать по убыванию IP-адреса": "Sort by IP address descending",
-  "Сортировать по возрастанию IP-адреса": "Sort by IP address ascending"
+  "Сортировать по возрастанию IP-адреса": "Sort by IP address ascending",
+  "Выберите хотя бы одно закрепление.": "Select at least one reservation.",
+  "Выбранные закрепления не найдены. Обновите страницу.": "The selected reservations were not found. Refresh the page.",
+  "Выбрано: {p0}": "Selected: {p0}",
+  "Выбрать все": "Select all",
+  "Выбрать закрепление {p0}": "Select reservation {p0}",
+  "Задать шлюз": "Set Gateway",
+  "Массовая смена шлюза и DNS": "Bulk gateway and DNS change",
+  "Массовое изменение шлюза и DNS на {gateway} ({count})": "Bulk gateway and DNS change to {gateway} ({count})",
+  "Новый шлюз": "New gateway",
+  "Отметьте устройства в таблице. Шлюз и DNS будут установлены в этот адрес у всех выбранных закреплений.": "Select the devices in the table. Gateway and DNS will be set to this address for every selected reservation.",
+  "Применить": "Apply",
+  "Укажите новый шлюз.": "Enter a new gateway."
 }
