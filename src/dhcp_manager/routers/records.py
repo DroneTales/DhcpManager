@@ -62,7 +62,51 @@ def _sort_rows_by_ip(rows: list[dict], direction: str = "asc") -> list[dict]:
     return [row for _, row in valid] + invalid
 
 
-def _build_rows(config, query: str = "", direction: str = "asc") -> list[dict]:
+def _sort_rows_by_effective_ip(
+    rows: list[dict], field: str, direction: str = "asc"
+) -> list[dict]:
+    valid: list[tuple[int, dict]] = []
+    invalid: list[tuple[str, dict]] = []
+    missing: list[dict] = []
+    for row in rows:
+        values = getattr(row["effective"], field)
+        if not values:
+            missing.append(row)
+            continue
+        try:
+            value = int(ipaddress.IPv4Address(values[0]))
+        except (ipaddress.AddressValueError, ValueError):
+            invalid.append((values[0].casefold(), row))
+        else:
+            valid.append((value, row))
+    valid.sort(key=lambda item: item[0], reverse=direction == "desc")
+    invalid.sort(key=lambda item: item[0])
+    return [row for _, row in valid] + [row for _, row in invalid] + missing
+
+
+def _sort_rows(rows: list[dict], field: str = "ip", direction: str = "asc") -> list[dict]:
+    """Sort reservation rows by the selected visible field."""
+    if field == "name":
+        named: list[tuple[str, dict]] = []
+        unnamed: list[dict] = []
+        for row in rows:
+            name = (row["reservation"].name or "").strip().casefold()
+            if name:
+                named.append((name, row))
+            else:
+                unnamed.append(row)
+        named.sort(key=lambda item: item[0], reverse=direction == "desc")
+        return [row for _, row in named] + unnamed
+    if field == "gateway":
+        return _sort_rows_by_effective_ip(rows, "routers", direction)
+    if field == "dns":
+        return _sort_rows_by_effective_ip(rows, "dns_servers", direction)
+    return _sort_rows_by_ip(rows, direction)
+
+
+def _build_rows(
+    config, query: str = "", sort: str = "ip", direction: str = "asc"
+) -> list[dict]:
     query_folded = (query or "").strip().casefold()
     rows: list[dict] = []
     for index, reservation in enumerate(config.reservations):
@@ -78,27 +122,63 @@ def _build_rows(config, query: str = "", direction: str = "asc") -> list[dict]:
                 "subnet_index": subnet_for_ip(config, reservation.ip),
             }
         )
-    return _sort_rows_by_ip(rows, direction)
+    return _sort_rows(rows, sort, direction)
 
 
-def _list_context(config, query: str, direction: str = "asc") -> dict:
-    direction = "desc" if direction == "desc" else "asc"
-    next_direction = "asc" if direction == "desc" else "desc"
-    sort_params: dict[str, str] = {"sort": "ip", "dir": next_direction}
+def _sort_url(query: str, field: str, direction: str) -> str:
+    params: dict[str, str] = {"sort": field, "dir": direction}
     if query:
-        sort_params["q"] = query
-    clear_params: dict[str, str] = {"sort": "ip", "dir": direction}
+        params["q"] = query
+    return f"/records?{urlencode(params)}"
+
+
+def _list_context(
+    config, query: str, sort: str = "ip", direction: str = "asc"
+) -> dict:
+    if sort not in ("name", "ip", "gateway", "dns"):
+        sort = "ip"
+    direction = "desc" if direction == "desc" else "asc"
+    sort_urls = {
+        field: _sort_url(
+            query,
+            field,
+            "desc" if field == sort and direction == "asc" else "asc",
+        )
+        for field in ("name", "ip", "gateway", "dns")
+    }
+    sort_aria = {
+        field: (
+            ("ascending" if direction == "asc" else "descending")
+            if field == sort
+            else "none"
+        )
+        for field in ("name", "ip", "gateway", "dns")
+    }
+    sort_title_keys = {}
+    for field in ("name", "ip", "gateway", "dns"):
+        if field == sort and direction == "asc":
+            key = "Сортировать по убыванию "
+        else:
+            key = "Сортировать по возрастанию "
+        if field == "name":
+            key += "имени"
+        elif field == "gateway":
+            key += "шлюза"
+        elif field == "ip":
+            key += "IP-адреса"
+        else:
+            key += "DNS"
+        sort_title_keys[field] = key
+    clear_params: dict[str, str] = {"sort": sort, "dir": direction}
     return {
-        "rows": _build_rows(config, query, direction),
+        "rows": _build_rows(config, query, sort, direction),
         "query": query,
+        "sort_field": sort,
         "sort_direction": direction,
-        "sort_url": f"/records?{urlencode(sort_params)}",
+        "sort_urls": sort_urls,
+        "sort_aria": sort_aria,
+        "sort_title_keys": sort_title_keys,
         "clear_search_url": f"/records?{urlencode(clear_params)}" if query else "/records",
-        "sort_title_key": (
-            "Сортировать по убыванию IP-адреса"
-            if direction == "asc"
-            else "Сортировать по возрастанию IP-адреса"
-        ),
     }
 
 
@@ -106,6 +186,7 @@ def _list_context(config, query: str, direction: str = "asc") -> dict:
 def record_list(request: Request, user: User = Depends(require_view_config)):
     snapshot = request.app.state.backend.load_config()
     query = request.query_params.get("q", "")
+    sort = request.query_params.get("sort", "ip").lower()
     direction = "desc" if request.query_params.get("dir", "").lower() == "desc" else "asc"
     return render(
         request,
@@ -117,7 +198,7 @@ def record_list(request: Request, user: User = Depends(require_view_config)):
         form_errors=[],
         native_result=None,
         error=None,
-        **_list_context(snapshot.config, query, direction),
+        **_list_context(snapshot.config, query, sort, direction),
     )
 
 

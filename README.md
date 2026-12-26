@@ -28,8 +28,8 @@ user accounts, their preferences, and sessions.
   lease times;
 - dynamic ranges and pools, with per-pool options;
 - `host` reservations: name, MAC, IPv4, and per-host options;
-- numeric IPv4 sorting of the reservation list in ascending or descending
-  order;
+- sorting of the reservation list by name, IPv4, effective gateway, and DNS in
+  ascending or descending order; IP values are compared numerically;
 - desktop-only bulk gateway change for reservations: set gateway and DNS to
   one new address, preview the combined diff, and apply through the normal
   safety flow;

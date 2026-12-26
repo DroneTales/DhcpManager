@@ -413,5 +413,11 @@
   "Новый шлюз": "New gateway",
   "Отметьте устройства в таблице. Шлюз и DNS будут установлены в этот адрес у всех выбранных закреплений.": "Select the devices in the table. Gateway and DNS will be set to this address for every selected reservation.",
   "Применить": "Apply",
-  "Укажите новый шлюз.": "Enter a new gateway."
+  "Укажите новый шлюз.": "Enter a new gateway.",
+  "Сортировать по возрастанию имени": "Sort by name ascending",
+  "Сортировать по убыванию имени": "Sort by name descending",
+  "Сортировать по возрастанию шлюза": "Sort by gateway ascending",
+  "Сортировать по убыванию шлюза": "Sort by gateway descending",
+  "Сортировать по возрастанию DNS": "Sort by DNS ascending",
+  "Сортировать по убыванию DNS": "Sort by DNS descending"
 }

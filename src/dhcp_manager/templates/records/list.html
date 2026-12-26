@@ -54,7 +54,7 @@
             <div class="input-group">
                 <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
                 <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="{{ t("Имя, MAC или IP-адрес") }}" aria-label="{{ t("Поиск закреплений") }}">
-                <input type="hidden" name="sort" value="ip">
+                <input type="hidden" name="sort" value="{{ sort_field }}">
                 <input type="hidden" name="dir" value="{{ sort_direction }}">
                 {% if query %}<a class="btn btn-outline-secondary" href="{{ clear_search_url }}" title="{{ t("Очистить поиск") }}"><i class="fa-solid fa-xmark"></i></a>{% endif %}
                 <button class="btn btn-outline-secondary" type="submit">{{ t("Найти") }}</button>
@@ -73,10 +73,14 @@
         <span class="text-secondary small">
             {{ t("Показано {p0} из {p1}", p0=(rows|length), p1=(config.reservations|length)) }}
         </span>
-        <a class="btn btn-sm btn-outline-secondary d-md-none" href="{{ sort_url }}"
-           title="{{ t(sort_title_key) }}" aria-label="{{ t(sort_title_key) }}">
+        <a class="btn btn-sm btn-outline-secondary d-md-none" href="{{ sort_urls.ip }}"
+           title="{{ t(sort_title_keys.ip) }}" aria-label="{{ t(sort_title_keys.ip) }}">
             IP
+            {% if sort_field == 'ip' %}
             <i class="fa-solid {{ 'fa-arrow-up-long' if sort_direction == 'asc' else 'fa-arrow-down-long' }} ms-1" aria-hidden="true"></i>
+            {% else %}
+            <i class="fa-solid fa-sort text-secondary opacity-50 ms-1" aria-hidden="true"></i>
+            {% endif %}
         </a>
     </div>
 </div>
@@ -153,17 +157,51 @@
                                aria-label="{{ t("Выбрать все") }}" title="{{ t("Выбрать все") }}">
                     </th>
                     {% endif %}
-                    <th><i class="fa-solid fa-tag"></i>{{ t("Имя") }}</th>
-                    <th><i class="fa-solid fa-microchip"></i>MAC</th>
-                    <th aria-sort="{{ 'ascending' if sort_direction == 'asc' else 'descending' }}">
-                        <a href="{{ sort_url }}" class="link-body-emphasis text-decoration-none"
-                           title="{{ t(sort_title_key) }}">
-                            <i class="fa-solid fa-location-dot"></i>{{ t("IP-адрес") }}
+                    <th aria-sort="{{ sort_aria.name }}">
+                        <a href="{{ sort_urls.name }}" class="link-body-emphasis text-decoration-none"
+                           title="{{ t(sort_title_keys.name) }}">
+                            <i class="fa-solid fa-tag"></i>{{ t("Имя") }}
+                            {% if sort_field == 'name' %}
                             <i class="fa-solid {{ 'fa-arrow-up-long' if sort_direction == 'asc' else 'fa-arrow-down-long' }} ms-1" aria-hidden="true"></i>
+                            {% else %}
+                            <i class="fa-solid fa-sort text-secondary opacity-50 ms-1" aria-hidden="true"></i>
+                            {% endif %}
                         </a>
                     </th>
-                    <th><i class="fa-solid fa-door-open"></i>{{ t("Шлюз") }}</th>
-                    <th><i class="fa-solid fa-globe"></i>DNS</th>
+                    <th><i class="fa-solid fa-microchip"></i>MAC</th>
+                    <th aria-sort="{{ sort_aria.ip }}">
+                        <a href="{{ sort_urls.ip }}" class="link-body-emphasis text-decoration-none"
+                           title="{{ t(sort_title_keys.ip) }}">
+                            <i class="fa-solid fa-location-dot"></i>{{ t("IP-адрес") }}
+                            {% if sort_field == 'ip' %}
+                            <i class="fa-solid {{ 'fa-arrow-up-long' if sort_direction == 'asc' else 'fa-arrow-down-long' }} ms-1" aria-hidden="true"></i>
+                            {% else %}
+                            <i class="fa-solid fa-sort text-secondary opacity-50 ms-1" aria-hidden="true"></i>
+                            {% endif %}
+                        </a>
+                    </th>
+                    <th aria-sort="{{ sort_aria.gateway }}">
+                        <a href="{{ sort_urls.gateway }}" class="link-body-emphasis text-decoration-none"
+                           title="{{ t(sort_title_keys.gateway) }}">
+                            <i class="fa-solid fa-door-open"></i>{{ t("Шлюз") }}
+                            {% if sort_field == 'gateway' %}
+                            <i class="fa-solid {{ 'fa-arrow-up-long' if sort_direction == 'asc' else 'fa-arrow-down-long' }} ms-1" aria-hidden="true"></i>
+                            {% else %}
+                            <i class="fa-solid fa-sort text-secondary opacity-50 ms-1" aria-hidden="true"></i>
+                            {% endif %}
+                        </a>
+                    </th>
+                    <th aria-sort="{{ sort_aria.dns }}">
+                        <a href="{{ sort_urls.dns }}" class="link-body-emphasis text-decoration-none"
+                           title="{{ t(sort_title_keys.dns) }}">
+                            <i class="fa-solid fa-globe"></i>DNS
+                            {% if sort_field == 'dns' %}
+                            <i class="fa-solid {{ 'fa-arrow-up-long' if sort_direction == 'asc' else 'fa-arrow-down-long' }} ms-1" aria-hidden="true"></i>
+                            {% else %}
+                            <i class="fa-solid fa-sort text-secondary opacity-50 ms-1" aria-hidden="true"></i>
+                            {% endif %}
+                        </a>
+                    </th>
                     <th><i class="fa-regular fa-clock"></i>{{ t("Аренда") }}</th>
                     <th class="text-end">{{ t("Действия") }}</th>
                 </tr>
