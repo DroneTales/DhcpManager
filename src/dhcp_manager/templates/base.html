@@ -16,7 +16,7 @@
     </script>
     <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/app.css?v=3">
+    <link rel="stylesheet" href="/static/css/app.css?v=4">
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -134,11 +134,31 @@
 
 <footer class="site-footer">
     <div class="container footer-inner">
-        <div>
-            <i class="fa-solid fa-server me-1"></i>{{ app_name }} <span class="app-version">v{{ app_version }}</span>
-            <span class="mx-2">·</span>{{ t("Конфигурация читается из ISC DHCP") }}
-        </div>
-        <div>© 2026 Mike Petrichenko</div>
+        <a class="footer-brand" href="/">
+            <img src="/static/favicon.svg" alt="" width="22" height="22">
+            <span>{{ app_name }} <span class="app-version">{{ app_version }}</span></span>
+        </a>
+        <nav class="footer-social" aria-label="Social links">
+            <a class="social" href="https://github.com/DroneTales/" target="_blank" rel="noopener" aria-label="GitHub">
+                <i class="fa-brands fa-github"></i>
+            </a>
+            <a class="social" href="https://www.youtube.com/@drone_tales" target="_blank" rel="noopener" aria-label="YouTube">
+                <i class="fa-brands fa-youtube"></i>
+            </a>
+            <a class="social" href="https://www.instagram.com/drone_tales/" target="_blank" rel="noopener" aria-label="Instagram">
+                <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a class="social" href="https://www.tiktok.com/@drone_tales" target="_blank" rel="noopener" aria-label="TikTok">
+                <i class="fa-brands fa-tiktok"></i>
+            </a>
+            <a class="social" href="https://t.me/drone_tales" target="_blank" rel="noopener" aria-label="Telegram">
+                <i class="fa-brands fa-telegram"></i>
+            </a>
+            <a class="social" href="mailto:support@dronetales.net" aria-label="Email">
+                <i class="fa-solid fa-envelope"></i>
+            </a>
+        </nav>
+        <p class="footer-copy">© 2026 Mike Petrichenko</p>
     </div>
 </footer>
 
